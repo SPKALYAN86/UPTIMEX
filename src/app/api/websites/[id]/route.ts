@@ -109,7 +109,9 @@ export async function PATCH(
         httpMethod: data.httpMethod,
         intervalMinutes: data.intervalMinutes,
         timeoutMs: data.timeoutMs,
-        expectedStatusCodes: data.expectedStatusCodes,
+        expectedStatusCodes: data.expectedStatusCodes
+          ? (Array.isArray(data.expectedStatusCodes) ? data.expectedStatusCodes.join(",") : String(data.expectedStatusCodes))
+          : undefined,
         isPaused: data.isPaused,
         sslCheckEnabled: data.sslCheckEnabled,
         currentStatus,

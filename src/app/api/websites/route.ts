@@ -117,7 +117,9 @@ export async function POST(req: NextRequest) {
         httpMethod: data.httpMethod,
         intervalMinutes: data.intervalMinutes,
         timeoutMs: data.timeoutMs,
-        expectedStatusCodes: data.expectedStatusCodes,
+        expectedStatusCodes: Array.isArray(data.expectedStatusCodes)
+          ? data.expectedStatusCodes.join(",")
+          : String(data.expectedStatusCodes || "200,201,204,301,302"),
         sslCheckEnabled: data.sslCheckEnabled,
         nextCheckAt: new Date(), // Immediate initial check
         configuration: {

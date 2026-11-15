@@ -1,0 +1,432 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+enum WebsiteStatus {
+  OPERATIONAL
+  DOWN
+  DEGRADED
+  MAINTENANCE
+  PAUSED
+}
+
+enum HttpMethod {
+  GET
+  POST
+  HEAD
+  PUT
+  PATCH
+  DELETE
+}
+
+enum IncidentStatus {
+  INVESTIGATING
+  IDENTIFIED
+  MONITORING
+  RESOLVED
+}
+
+enum NotificationChannel {
+  TELEGRAM
+  EMAIL
+  WEBHOOK
+}
+
+enum NotificationStatus {
+  PENDING
+  SENT
+  FAILED
+}
+
+enum PlanType {
+  FREE
+  PRO
+  ENTERPRISE
+}
+
+model User {
+  id                     String                  @id @default(uuid())
+  name                   String?
+  email                  String                  @unique
+  passwordHash           String?
+  image                  String?
+  role                   Role                    @default(USER)
+  createdAt              DateTime                @default(now())
+  updatedAt              DateTime                @updatedAt
+
+  accounts               Account[]
+  sessions               Session[]
+  websites               Website[]
+  telegramIntegration    TelegramIntegration?
+  notificationPreference NotificationPreference?
+  notificationLogs       NotificationLog[]
+  statusPages            StatusPage[]
+  maintenanceWindows     MaintenanceWindow[]
+  subscriptions          Subscription[]
+  auditLogs              AuditLog[]
+
+  @@map("users")
+}
+
+model Account {
+  id                String  @id @default(uuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String? @db.Text
+  access_token      String? @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String? @db.Text
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  @@index([userId])
+  @@map("accounts")
+}
+
+model Session {
+  id           String   @id @default(uuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("sessions")
+}
+
+model Website {
+  id                   String                @id @default(uuid())
+  userId               String
+  name                 String
+  url                  String
+  httpMethod           HttpMethod            @default(GET)
+  intervalMinutes      Int                   @default(5)
+  timeoutMs            Int                   @default(10000)
+  expectedStatusCodes  Int[]                 @default([200, 201, 204, 301, 302])
+  currentStatus        WebsiteStatus         @default(OPERATIONAL)
+  lastCheckedAt        DateTime?
+  nextCheckAt          DateTime?
+  consecutiveFailures  Int                   @default(0)
+  consecutiveSuccesses Int                   @default(0)
+  healthScore          Float                 @default(100.0)
+  isPaused             Boolean               @default(false)
+  sslCheckEnabled      Boolean               @default(true)
+  createdAt            DateTime              @default(now())
+  updatedAt            DateTime              @updatedAt
+
+  user                 User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  configuration        MonitorConfiguration?
+  healthChecks         HealthCheck[]
+  incidents            Incident[]
+  maintenanceWindows   MaintenanceWindow[]
+  sslCertificate       SslCertificate?
+  statusPageWebsites   StatusPageWebsite[]
+  aiExplanations       AIExplanation[]
+  notificationLogs     NotificationLog[]
+
+  @@index([userId])
+  @@index([currentStatus])
+  @@index([nextCheckAt])
+  @@map("websites")
+}
+
+model MonitorConfiguration {
+  id                  String   @id @default(uuid())
+  websiteId           String   @unique
+  retryAttempts       Int      @default(2)
+  retryDelayMs        Int      @default(3000)
+  followRedirects     Boolean  @default(true)
+  maxRedirects        Int      @default(5)
+  verifySsl           Boolean  @default(true)
+  requestHeaders      Json?
+  requestBody         String?  @db.Text
+  failureThreshold    Int      @default(2)
+  recoveryThreshold   Int      @default(2)
+  latencyThresholdMs  Int      @default(2000)
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  website             Website  @relation(fields: [websiteId], references: [id], onDelete: Cascade)
+
+  @@map("monitor_configurations")
+}
+
+model HealthCheck {
+  id             String        @id @default(uuid())
+  websiteId      String
+  statusCode     Int?
+  responseTimeMs Int
+  isSuccess      Boolean
+  errorType      String?
+  errorMessage   String?       @db.Text
+  dnsTimeMs      Int?
+  tcpTimeMs      Int?
+  tlsTimeMs      Int?
+  ipAddress      String?
+  checkedAt      DateTime      @default(now())
+
+  website        Website       @relation(fields: [websiteId], references: [id], onDelete: Cascade)
+
+  @@index([websiteId, checkedAt(sort: Desc)])
+  @@index([websiteId, isSuccess])
+  @@index([checkedAt(sort: Desc)])
+  @@map("health_checks")
+}
+
+model Incident {
+  id                String          @id @default(uuid())
+  websiteId         String
+  status            IncidentStatus  @default(INVESTIGATING)
+  failureReason     String
+  errorType         String?
+  startedAt         DateTime        @default(now())
+  detectedAt        DateTime        @default(now())
+  acknowledgedAt    DateTime?
+  resolvedAt        DateTime?
+  durationSeconds   Int?
+  failedChecksCount Int             @default(1)
+  resolutionSummary String?         @db.Text
+  createdAt         DateTime        @default(now())
+  updatedAt         DateTime        @updatedAt
+
+  website           Website         @relation(fields: [websiteId], references: [id], onDelete: Cascade)
+  events            IncidentEvent[]
+  aiExplanations    AIExplanation[]
+  notificationLogs  NotificationLog[]
+
+  @@index([websiteId, status])
+  @@index([startedAt(sort: Desc)])
+  @@map("incidents")
+}
+
+model IncidentEvent {
+  id         String         @id @default(uuid())
+  incidentId String
+  status     IncidentStatus
+  message    String         @db.Text
+  timestamp  DateTime       @default(now())
+
+  incident   Incident       @relation(fields: [incidentId], references: [id], onDelete: Cascade)
+
+  @@index([incidentId, timestamp])
+  @@map("incident_events")
+}
+
+model TelegramIntegration {
+  id                 String    @id @default(uuid())
+  userId             String    @unique
+  botTokenEncrypted  String?   @db.Text
+  botUsername        String?
+  chatId             String?
+  chatTitle          String?
+  isConnected        Boolean   @default(false)
+  pairingCode        String?   @unique
+  pairingExpiresAt   DateTime?
+  pairedAt           DateTime?
+  lastTestedAt       DateTime?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  user               User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("telegram_integrations")
+}
+
+model NotificationPreference {
+  id                       String   @id @default(uuid())
+  userId                   String   @unique
+  notifyOnDowntime         Boolean  @default(true)
+  notifyOnRecovery         Boolean  @default(true)
+  notifyOnRepeatedFailures Boolean  @default(true)
+  notifyOnHighLatency      Boolean  @default(false)
+  notifyOnSslExpiry        Boolean  @default(true)
+  dailySummary             Boolean  @default(false)
+  weeklyReport             Boolean  @default(true)
+  cooldownMinutes          Int      @default(15)
+  createdAt                DateTime @default(now())
+  updatedAt                DateTime @updatedAt
+
+  user                     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("notification_preferences")
+}
+
+model NotificationLog {
+  id          String              @id @default(uuid())
+  userId      String
+  websiteId   String?
+  incidentId  String?
+  channel     NotificationChannel @default(TELEGRAM)
+  recipient   String
+  eventType   String
+  title       String
+  message     String              @db.Text
+  status      NotificationStatus  @default(SENT)
+  error       String?             @db.Text
+  sentAt      DateTime            @default(now())
+
+  user        User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  website     Website?            @relation(fields: [websiteId], references: [id], onDelete: SetNull)
+  incident    Incident?           @relation(fields: [incidentId], references: [id], onDelete: SetNull)
+
+  @@index([userId, sentAt(sort: Desc)])
+  @@index([websiteId, eventType])
+  @@map("notification_logs")
+}
+
+model AIExplanation {
+  id                   String    @id @default(uuid())
+  incidentId           String?
+  websiteId            String?
+  errorSignature       String    @unique
+  technicalError       String
+  humanExplanation     String    @db.Text
+  possibleCauses       Json
+  troubleshootingSteps Json
+  severityAssessment   String
+  incidentSummary      String    @db.Text
+  cachedUntil          DateTime?
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
+
+  incident             Incident? @relation(fields: [incidentId], references: [id], onDelete: SetNull)
+  website              Website?  @relation(fields: [websiteId], references: [id], onDelete: SetNull)
+
+  @@index([errorSignature])
+  @@index([incidentId])
+  @@map("ai_explanations")
+}
+
+model StatusPage {
+  id           String              @id @default(uuid())
+  userId       String
+  title        String
+  slug         String              @unique
+  description  String?             @db.Text
+  isPublic     Boolean             @default(true)
+  customDomain String?
+  logoUrl      String?
+  primaryColor String              @default("#10b981")
+  showUptime   Boolean             @default(true)
+  showLatency  Boolean             @default(true)
+  createdAt    DateTime            @default(now())
+  updatedAt    DateTime            @updatedAt
+
+  user         User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  websites     StatusPageWebsite[]
+
+  @@index([slug])
+  @@index([userId])
+  @@map("status_pages")
+}
+
+model StatusPageWebsite {
+  id           String     @id @default(uuid())
+  statusPageId String
+  websiteId    String
+  displayName  String?
+  displayOrder Int        @default(0)
+
+  statusPage   StatusPage @relation(fields: [statusPageId], references: [id], onDelete: Cascade)
+  website      Website    @relation(fields: [websiteId], references: [id], onDelete: Cascade)
+
+  @@unique([statusPageId, websiteId])
+  @@index([statusPageId])
+  @@map("status_page_websites")
+}
+
+model MaintenanceWindow {
+  id             String   @id @default(uuid())
+  userId         String
+  websiteId      String
+  title          String
+  description    String?  @db.Text
+  startsAt       DateTime
+  endsAt         DateTime
+  suppressAlerts Boolean  @default(true)
+  isActive       Boolean  @default(false)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  website        Website  @relation(fields: [websiteId], references: [id], onDelete: Cascade)
+
+  @@index([websiteId, startsAt, endsAt])
+  @@index([userId])
+  @@map("maintenance_windows")
+}
+
+model SslCertificate {
+  id             String    @id @default(uuid())
+  websiteId      String    @unique
+  issuer         String?
+  validFrom      DateTime?
+  validTo        DateTime?
+  daysRemaining  Int?
+  isValid        Boolean   @default(true)
+  selfSigned     Boolean   @default(false)
+  subjectAltNames String[] @default([])
+  lastCheckedAt  DateTime  @default(now())
+  alertSent30    Boolean   @default(false)
+  alertSent14    Boolean   @default(false)
+  alertSent7     Boolean   @default(false)
+  alertSent3     Boolean   @default(false)
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  website        Website   @relation(fields: [websiteId], references: [id], onDelete: Cascade)
+
+  @@map("ssl_certificates")
+}
+
+model Subscription {
+  id                 String    @id @default(uuid())
+  userId             String
+  plan               PlanType  @default(FREE)
+  maxWebsites        Int       @default(5)
+  minIntervalMinutes Int       @default(5)
+  status             String    @default("ACTIVE")
+  currentPeriodStart DateTime  @default(now())
+  currentPeriodEnd   DateTime?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  user               User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("subscriptions")
+}
+
+model AuditLog {
+  id        String   @id @default(uuid())
+  userId    String
+  action    String
+  entity    String
+  entityId  String?
+  details   Json?
+  ipAddress String?
+  userAgent String?
+  createdAt DateTime @default(now())
+
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt(sort: Desc)])
+  @@map("audit_logs")
+}

@@ -255,11 +255,19 @@ export async function getErrorExplanation(params: {
     });
 
     if (cached) {
+      let causes = cached.possibleCauses as any;
+      if (typeof causes === "string") {
+        try { causes = JSON.parse(causes); } catch { causes = [causes]; }
+      }
+      let steps = cached.troubleshootingSteps as any;
+      if (typeof steps === "string") {
+        try { steps = JSON.parse(steps); } catch { steps = [steps]; }
+      }
       return {
         technicalError: cached.technicalError,
         humanExplanation: cached.humanExplanation,
-        possibleCauses: cached.possibleCauses as string[],
-        troubleshootingSteps: cached.troubleshootingSteps as string[],
+        possibleCauses: Array.isArray(causes) ? causes : [],
+        troubleshootingSteps: Array.isArray(steps) ? steps : [],
         severityAssessment: cached.severityAssessment as any,
         incidentSummary: cached.incidentSummary,
         isFallback: false,
@@ -331,8 +339,8 @@ Respond ONLY in valid JSON matching this schema:
           websiteId: params.websiteId,
           technicalError: explanationResult.technicalError,
           humanExplanation: explanationResult.humanExplanation,
-          possibleCauses: explanationResult.possibleCauses,
-          troubleshootingSteps: explanationResult.troubleshootingSteps,
+          possibleCauses: JSON.stringify(explanationResult.possibleCauses),
+          troubleshootingSteps: JSON.stringify(explanationResult.troubleshootingSteps),
           severityAssessment: explanationResult.severityAssessment,
           incidentSummary: explanationResult.incidentSummary,
           cachedUntil: cacheExpires,
@@ -343,8 +351,8 @@ Respond ONLY in valid JSON matching this schema:
           websiteId: params.websiteId,
           technicalError: explanationResult.technicalError,
           humanExplanation: explanationResult.humanExplanation,
-          possibleCauses: explanationResult.possibleCauses,
-          troubleshootingSteps: explanationResult.troubleshootingSteps,
+          possibleCauses: JSON.stringify(explanationResult.possibleCauses),
+          troubleshootingSteps: JSON.stringify(explanationResult.troubleshootingSteps),
           severityAssessment: explanationResult.severityAssessment,
           incidentSummary: explanationResult.incidentSummary,
           cachedUntil: cacheExpires,

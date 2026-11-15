@@ -6,7 +6,7 @@ export default defineConfig({
     globals: true,
     environment: "node",
     env: {
-      DATABASE_URL: "postgresql://postgres:postgres@localhost:5432/uptimex?schema=public",
+      DATABASE_URL: "file:./dev.db",
       NEXTAUTH_SECRET: "test-secret-1234567890-test-secret",
       ENCRYPTION_KEY: "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
     },

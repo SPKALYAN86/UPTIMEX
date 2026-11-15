@@ -1,57 +1,10 @@
 datasource db {
-  provider = "postgresql"
+  provider = "sqlite"
   url      = env("DATABASE_URL")
 }
 
 generator client {
   provider = "prisma-client-js"
-}
-
-enum Role {
-  USER
-  ADMIN
-}
-
-enum WebsiteStatus {
-  OPERATIONAL
-  DOWN
-  DEGRADED
-  MAINTENANCE
-  PAUSED
-}
-
-enum HttpMethod {
-  GET
-  POST
-  HEAD
-  PUT
-  PATCH
-  DELETE
-}
-
-enum IncidentStatus {
-  INVESTIGATING
-  IDENTIFIED
-  MONITORING
-  RESOLVED
-}
-
-enum NotificationChannel {
-  TELEGRAM
-  EMAIL
-  WEBHOOK
-}
-
-enum NotificationStatus {
-  PENDING
-  SENT
-  FAILED
-}
-
-enum PlanType {
-  FREE
-  PRO
-  ENTERPRISE
 }
 
 model User {
@@ -60,7 +13,7 @@ model User {
   email                  String                  @unique
   passwordHash           String?
   image                  String?
-  role                   Role                    @default(USER)
+  role                   String                  @default("USER")
   createdAt              DateTime                @default(now())
   updatedAt              DateTime                @updatedAt
 
@@ -84,12 +37,12 @@ model Account {
   type              String
   provider          String
   providerAccountId String
-  refresh_token     String? @db.Text
-  access_token      String? @db.Text
+  refresh_token     String?
+  access_token      String?
   expires_at        Int?
   token_type        String?
   scope             String?
-  id_token          String? @db.Text
+  id_token          String?
   session_state     String?
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -116,11 +69,11 @@ model Website {
   userId               String
   name                 String
   url                  String
-  httpMethod           HttpMethod            @default(GET)
+  httpMethod           String                @default("GET")
   intervalMinutes      Int                   @default(5)
   timeoutMs            Int                   @default(10000)
-  expectedStatusCodes  Int[]                 @default([200, 201, 204, 301, 302])
-  currentStatus        WebsiteStatus         @default(OPERATIONAL)
+  expectedStatusCodes  String                @default("200,201,204,301,302")
+  currentStatus        String                @default("OPERATIONAL")
   lastCheckedAt        DateTime?
   nextCheckAt          DateTime?
   consecutiveFailures  Int                   @default(0)
@@ -155,8 +108,8 @@ model MonitorConfiguration {
   followRedirects     Boolean  @default(true)
   maxRedirects        Int      @default(5)
   verifySsl           Boolean  @default(true)
-  requestHeaders      Json?
-  requestBody         String?  @db.Text
+  requestHeaders      String?  // JSON string
+  requestBody         String?
   failureThreshold    Int      @default(2) // Consecutive failures before triggering Incident
   recoveryThreshold   Int      @default(2) // Consecutive successes before resolving Incident
   latencyThresholdMs  Int      @default(2000) // Latency above which is marked Degraded
@@ -175,7 +128,7 @@ model HealthCheck {
   responseTimeMs Int
   isSuccess      Boolean
   errorType      String?
-  errorMessage   String?       @db.Text
+  errorMessage   String?
   dnsTimeMs      Int?
   tcpTimeMs      Int?
   tlsTimeMs      Int?
@@ -184,16 +137,16 @@ model HealthCheck {
 
   website        Website       @relation(fields: [websiteId], references: [id], onDelete: Cascade)
 
-  @@index([websiteId, checkedAt(sort: Desc)])
+  @@index([websiteId, checkedAt])
   @@index([websiteId, isSuccess])
-  @@index([checkedAt(sort: Desc)])
+  @@index([checkedAt])
   @@map("health_checks")
 }
 
 model Incident {
   id                String          @id @default(uuid())
   websiteId         String
-  status            IncidentStatus  @default(INVESTIGATING)
+  status            String          @default("INVESTIGATING")
   failureReason     String
   errorType         String?
   startedAt         DateTime        @default(now())
@@ -202,7 +155,7 @@ model Incident {
   resolvedAt        DateTime?
   durationSeconds   Int?
   failedChecksCount Int             @default(1)
-  resolutionSummary String?         @db.Text
+  resolutionSummary String?
   createdAt         DateTime        @default(now())
   updatedAt         DateTime        @updatedAt
 
@@ -212,15 +165,15 @@ model Incident {
   notificationLogs  NotificationLog[]
 
   @@index([websiteId, status])
-  @@index([startedAt(sort: Desc)])
+  @@index([startedAt])
   @@map("incidents")
 }
 
 model IncidentEvent {
   id         String         @id @default(uuid())
   incidentId String
-  status     IncidentStatus
-  message    String         @db.Text
+  status     String
+  message    String
   timestamp  DateTime       @default(now())
 
   incident   Incident       @relation(fields: [incidentId], references: [id], onDelete: Cascade)
@@ -232,7 +185,7 @@ model IncidentEvent {
 model TelegramIntegration {
   id                 String    @id @default(uuid())
   userId             String    @unique
-  botTokenEncrypted  String?   @db.Text
+  botTokenEncrypted  String?
   botUsername        String?
   chatId             String?
   chatTitle          String?
@@ -259,7 +212,7 @@ model NotificationPreference {
   notifyOnSslExpiry        Boolean  @default(true)
   dailySummary             Boolean  @default(false)
   weeklyReport             Boolean  @default(true)
-  cooldownMinutes          Int      @default(15) // Wait 15 mins before re-notifying for the same ongoing issue
+  cooldownMinutes          Int      @default(15)
   createdAt                DateTime @default(now())
   updatedAt                DateTime @updatedAt
 
@@ -273,20 +226,20 @@ model NotificationLog {
   userId      String
   websiteId   String?
   incidentId  String?
-  channel     NotificationChannel @default(TELEGRAM)
+  channel     String              @default("TELEGRAM")
   recipient   String
-  eventType   String              // DOWNTIME, RECOVERY, SSL_EXPIRY, LATENCY_SPIKE, SUMMARY
+  eventType   String
   title       String
-  message     String              @db.Text
-  status      NotificationStatus  @default(SENT)
-  error       String?             @db.Text
+  message     String
+  status      String              @default("SENT")
+  error       String?
   sentAt      DateTime            @default(now())
 
   user        User                @relation(fields: [userId], references: [id], onDelete: Cascade)
   website     Website?            @relation(fields: [websiteId], references: [id], onDelete: SetNull)
   incident    Incident?           @relation(fields: [incidentId], references: [id], onDelete: SetNull)
 
-  @@index([userId, sentAt(sort: Desc)])
+  @@index([userId, sentAt])
   @@index([websiteId, eventType])
   @@map("notification_logs")
 }
@@ -295,13 +248,13 @@ model AIExplanation {
   id                   String    @id @default(uuid())
   incidentId           String?
   websiteId            String?
-  errorSignature       String    @unique // Hash of errorType + statusCode + sanitizedMessage
+  errorSignature       String    @unique
   technicalError       String
-  humanExplanation     String    @db.Text
-  possibleCauses       Json      // String array
-  troubleshootingSteps Json      // String array
+  humanExplanation     String
+  possibleCauses       String    // JSON string array
+  troubleshootingSteps String    // JSON string array
   severityAssessment   String    // LOW, MEDIUM, HIGH, CRITICAL
-  incidentSummary      String    @db.Text
+  incidentSummary      String
   cachedUntil          DateTime?
   createdAt            DateTime  @default(now())
   updatedAt            DateTime  @updatedAt
@@ -319,7 +272,7 @@ model StatusPage {
   userId       String
   title        String
   slug         String              @unique
-  description  String?             @db.Text
+  description  String?
   isPublic     Boolean             @default(true)
   customDomain String?
   logoUrl      String?
@@ -357,7 +310,7 @@ model MaintenanceWindow {
   userId         String
   websiteId      String
   title          String
-  description    String?  @db.Text
+  description    String?
   startsAt       DateTime
   endsAt         DateTime
   suppressAlerts Boolean  @default(true)
@@ -382,7 +335,7 @@ model SslCertificate {
   daysRemaining  Int?
   isValid        Boolean   @default(true)
   selfSigned     Boolean   @default(false)
-  subjectAltNames String[] @default([])
+  subjectAltNames String   @default("") // Comma-separated or JSON
   lastCheckedAt  DateTime  @default(now())
   alertSent30    Boolean   @default(false)
   alertSent14    Boolean   @default(false)
@@ -399,7 +352,7 @@ model SslCertificate {
 model Subscription {
   id                 String    @id @default(uuid())
   userId             String
-  plan               PlanType  @default(FREE)
+  plan               String    @default("FREE")
   maxWebsites        Int       @default(5)
   minIntervalMinutes Int       @default(5)
   status             String    @default("ACTIVE")
@@ -420,13 +373,13 @@ model AuditLog {
   action    String
   entity    String
   entityId  String?
-  details   Json?
+  details   String?  // JSON string
   ipAddress String?
   userAgent String?
   createdAt DateTime @default(now())
 
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  @@index([userId, createdAt(sort: Desc)])
+  @@index([userId, createdAt])
   @@map("audit_logs")
 }

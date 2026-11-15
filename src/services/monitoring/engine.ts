@@ -16,7 +16,7 @@ export interface PerformHealthCheckOptions {
   url: string;
   httpMethod?: string;
   timeoutMs?: number;
-  expectedStatusCodes?: number[];
+  expectedStatusCodes?: number[] | string;
   requestHeaders?: Record<string, string> | null;
   requestBody?: string | null;
   maxRedirects?: number;
@@ -77,7 +77,14 @@ export async function performHealthCheck(
     const duration = Math.round(performance.now() - startTime);
     clearTimeout(timeoutId);
 
-    const isSuccess = expectedStatusCodes.includes(response.status);
+    const rawCodes = expectedStatusCodes || [200, 201, 204, 301, 302];
+    const parsedCodes: number[] = Array.isArray(rawCodes)
+      ? rawCodes.map(Number)
+      : typeof rawCodes === "string"
+      ? (rawCodes as string).split(",").map((s) => Number(s.trim()))
+      : [200, 201, 204, 301, 302];
+
+    const isSuccess = parsedCodes.includes(response.status);
     let errorMessage: string | null = null;
     let errorType: string | null = null;
 
