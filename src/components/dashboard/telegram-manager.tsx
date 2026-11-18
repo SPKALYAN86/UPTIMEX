@@ -37,6 +37,27 @@ export function TelegramManager({
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  const [sendingTest, setSendingTest] = useState(false);
+
+  const handleSendTest = async () => {
+    setSendingTest(true);
+    setError(null);
+    setSuccess(null);
+    try {
+      const res = await fetch("/api/telegram", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "test" }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error);
+      setSuccess("Test alert delivered successfully to your Telegram chat!");
+    } catch (err: any) {
+      setError(err.message);
+    } finally {
+      setSendingTest(false);
+    }
+  };
 
   // Manual connect inputs
   const [botToken, setBotToken] = useState("");
@@ -171,16 +192,27 @@ export function TelegramManager({
         </div>
 
         {integration?.isConnected && (
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={handleDisconnect}
-            disabled={loading}
-            className="text-xs text-red-400 border-red-500/30 hover:bg-red-500/10 gap-1.5"
-          >
-            <Unlink className="h-3.5 w-3.5" />
-            Disconnect Bot
-          </Button>
+          <div className="flex items-center gap-2">
+            <Button
+              size="sm"
+              onClick={handleSendTest}
+              disabled={sendingTest}
+              className="text-xs bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-semibold gap-1.5 shadow-sm"
+            >
+              <Send className={`h-3.5 w-3.5 ${sendingTest ? "animate-spin" : ""}`} />
+              {sendingTest ? "Sending Test..." : "Send Test Alert"}
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={handleDisconnect}
+              disabled={loading}
+              className="text-xs text-red-400 border-red-500/30 hover:bg-red-500/10 gap-1.5"
+            >
+              <Unlink className="h-3.5 w-3.5" />
+              Disconnect
+            </Button>
+          </div>
         )}
       </div>
 
