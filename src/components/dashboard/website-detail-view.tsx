@@ -85,7 +85,7 @@ export function WebsiteDetailView({
           className="inline-flex items-center gap-2 text-xs text-zinc-400 hover:text-zinc-200 transition-colors"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
-          Back to Websites
+          Back to sites
         </Link>
         <div className="flex items-center gap-3">
           <Button
@@ -96,7 +96,7 @@ export function WebsiteDetailView({
             className="gap-2 text-xs border-zinc-800 bg-zinc-900/60 text-zinc-300 hover:text-white"
           >
             <RefreshCw className={`h-3.5 w-3.5 ${checking ? "animate-spin text-emerald-400" : ""}`} />
-            {checking ? "Testing Endpoint..." : "Run Health Check Now"}
+            {checking ? "Checking..." : "Check now"}
           </Button>
 
           <Button
@@ -109,12 +109,12 @@ export function WebsiteDetailView({
             {website.isPaused ? (
               <>
                 <Play className="h-3.5 w-3.5 text-emerald-400" />
-                Resume Monitoring
+                Resume checks
               </>
             ) : (
               <>
                 <Pause className="h-3.5 w-3.5" />
-                Pause Monitoring
+                Pause checks
               </>
             )}
           </Button>
@@ -122,7 +122,7 @@ export function WebsiteDetailView({
       </div>
 
       {/* Website Header Card */}
-      <div className="rounded-xl border border-zinc-800/80 bg-zinc-900/60 p-6 backdrop-blur-md">
+      <div className="rounded-2xl border border-zinc-800/80 bg-zinc-900/60 p-6">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="flex items-center gap-4">
             <div className="h-12 w-12 rounded-xl bg-zinc-800/80 border border-zinc-700/60 flex items-center justify-center text-emerald-400">
@@ -130,7 +130,7 @@ export function WebsiteDetailView({
             </div>
             <div>
               <div className="flex items-center gap-3">
-                <h2 className="text-xl font-bold text-zinc-100">{website.name}</h2>
+                <h2 className="font-display text-2xl font-medium text-zinc-100">{website.name}</h2>
                 {website.currentStatus === "OPERATIONAL" && (
                   <Badge variant="success">Operational</Badge>
                 )}
@@ -152,7 +152,7 @@ export function WebsiteDetailView({
                   href={website.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="hover:text-emerald-400 flex items-center gap-1 transition-colors"
+                  className="hover:text-clay-300 flex items-center gap-1 transition-colors"
                 >
                   {website.url}
                   <ExternalLink className="h-3 w-3" />
@@ -241,13 +241,13 @@ export function WebsiteDetailView({
         </Card>
       </div>
 
-      {/* Latency Telemetry Chart */}
+      {/* Response time chart */}
       <Card className="bg-zinc-900/60 border-zinc-800/80">
         <CardHeader className="flex flex-row items-center justify-between pb-2">
           <div>
-            <CardTitle className="text-base font-semibold">Response Time Telemetry</CardTitle>
+            <CardTitle className="text-base font-semibold">Response times</CardTitle>
             <CardDescription className="text-xs text-zinc-400">
-              High-resolution timing breakdown per health check
+              How long each check took to answer, in milliseconds.
             </CardDescription>
           </div>
         </CardHeader>
@@ -258,38 +258,38 @@ export function WebsiteDetailView({
 
       {/* SSL & Health Score Breakdown */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        {/* Deterministic Health Score Card */}
+        {/* Health score explanation */}
         <Card className="bg-zinc-900/60 border-zinc-800/80">
           <CardHeader>
             <CardTitle className="text-sm font-semibold flex items-center gap-2">
               <Activity className="h-4 w-4 text-emerald-400" />
-              Deterministic Health Score Breakdown
+              How the health score adds up
             </CardTitle>
             <CardDescription className="text-xs">
-              Mathematical scoring without non-deterministic AI dependency.
+              Four simple weights. You can check the maths yourself.
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-3 text-xs">
             <div className="flex justify-between py-1.5 border-b border-zinc-800/60">
-              <span className="text-zinc-400">Uptime Reliability (Max 40 pts)</span>
+              <span className="text-zinc-400">Uptime (40 pts)</span>
               <span className="font-mono font-semibold text-zinc-200">
                 {healthScore?.uptimeScore || 40} / 40
               </span>
             </div>
             <div className="flex justify-between py-1.5 border-b border-zinc-800/60">
-              <span className="text-zinc-400">Latency Performance (Max 30 pts)</span>
+              <span className="text-zinc-400">Response time (30 pts)</span>
               <span className="font-mono font-semibold text-zinc-200">
                 {healthScore?.latencyScore || 30} / 30
               </span>
             </div>
             <div className="flex justify-between py-1.5 border-b border-zinc-800/60">
-              <span className="text-zinc-400">Failure Frequency Rate (Max 15 pts)</span>
+              <span className="text-zinc-400">Failed checks (15 pts)</span>
               <span className="font-mono font-semibold text-zinc-200">
                 {healthScore?.failureScore || 15} / 15
               </span>
             </div>
             <div className="flex justify-between py-1.5 border-b border-zinc-800/60">
-              <span className="text-zinc-400">Incident Stability (Max 15 pts)</span>
+              <span className="text-zinc-400">Incident history (15 pts)</span>
               <span className="font-mono font-semibold text-zinc-200">
                 {healthScore?.incidentScore || 15} / 15
               </span>
@@ -305,10 +305,10 @@ export function WebsiteDetailView({
           <CardHeader>
             <CardTitle className="text-sm font-semibold flex items-center gap-2">
               <ShieldCheck className="h-4 w-4 text-emerald-400" />
-              SSL/TLS Certificate Status
+              SSL certificate
             </CardTitle>
             <CardDescription className="text-xs">
-              Automated TLS certificate tracking and expiration alerting.
+              Issuer, expiry date and days remaining.
             </CardDescription>
           </CardHeader>
           <CardContent className="text-xs space-y-3">
@@ -360,12 +360,12 @@ export function WebsiteDetailView({
         </Card>
       </div>
 
-      {/* Recent Health Checks Table */}
+      {/* Recent checks Table */}
       <Card className="bg-zinc-900/60 border-zinc-800/80">
         <CardHeader>
-          <CardTitle className="text-base font-semibold">Recent Health Checks</CardTitle>
+          <CardTitle className="text-base font-semibold">Recent checks</CardTitle>
           <CardDescription className="text-xs text-zinc-400">
-            Chronological audit log of individual probes and response measurements
+            The last few results, newest first.
           </CardDescription>
         </CardHeader>
         <CardContent className="p-0">
@@ -388,9 +388,9 @@ export function WebsiteDetailView({
                     </td>
                     <td className="py-3 px-4">
                       {chk.isSuccess ? (
-                        <span className="inline-flex items-center gap-1.5 text-emerald-400 font-medium">
+                        <span className="inline-flex items-center gap-1.5 font-medium text-emerald-400">
                           <CheckCircle2 className="h-3.5 w-3.5" />
-                          Success
+                          Answered
                         </span>
                       ) : (
                         <span className="inline-flex items-center gap-1.5 text-red-400 font-medium">

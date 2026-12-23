@@ -25,7 +25,7 @@ export function SslRefreshButton({ websiteId }: { websiteId: string }) {
       size="sm"
       onClick={handleRefresh}
       disabled={loading}
-      className="h-8 text-xs text-zinc-400 hover:text-emerald-400 gap-1.5"
+      className="h-8 text-xs text-zinc-400 hover:text-clay-300 gap-1.5"
     >
       <RefreshCw className={`h-3 w-3 ${loading ? "animate-spin text-emerald-400" : ""}`} />
       Refresh

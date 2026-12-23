@@ -75,11 +75,11 @@ export function StatusPageCreator({ websites }: StatusPageCreatorProps) {
       <form onSubmit={handleSubmit}>
         <CardHeader>
           <CardTitle className="text-base font-semibold flex items-center gap-2">
-            <Plus className="h-4 w-4 text-emerald-400" />
-            Create Status Page
+            <Plus className="h-4 w-4 text-clay-300" />
+            Make a status page
           </CardTitle>
           <CardDescription className="text-xs">
-            Generate a clean, publicly accessible reliability portal.
+            Pick a name and the sites to show. You can share the link straight away.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -91,7 +91,7 @@ export function StatusPageCreator({ websites }: StatusPageCreatorProps) {
           )}
 
           <div className="space-y-1.5">
-            <Label htmlFor="pageTitle" className="text-xs">Page Title</Label>
+            <Label htmlFor="pageTitle" className="text-xs">Page title</Label>
             <Input
               id="pageTitle"
               placeholder="e.g. Acme Cloud Status"
@@ -107,7 +107,7 @@ export function StatusPageCreator({ websites }: StatusPageCreatorProps) {
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="pageSlug" className="text-xs">URL Slug</Label>
+            <Label htmlFor="pageSlug" className="text-xs">URL slug</Label>
             <div className="flex items-center">
               <span className="h-10 px-3 flex items-center bg-zinc-950 border border-r-0 border-zinc-800 rounded-l-lg text-xs text-zinc-500 font-mono">
                 /status/
@@ -124,17 +124,17 @@ export function StatusPageCreator({ websites }: StatusPageCreatorProps) {
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="pageDesc" className="text-xs">Description (Optional)</Label>
+            <Label htmlFor="pageDesc" className="text-xs">Description (optional)</Label>
             <Input
               id="pageDesc"
-              placeholder="Real-time uptime and incident reporting for Acme APIs"
+              placeholder="e.g. Live status for Acme products"
               value={description}
               onChange={(e) => setDescription(e.target.value)}
             />
           </div>
 
           <div className="space-y-2 pt-2 border-t border-zinc-800/60">
-            <Label className="text-xs">Include Monitored Endpoints</Label>
+            <Label className="text-xs">Sites to show</Label>
             <div className="max-h-40 overflow-y-auto space-y-1.5 p-2 rounded-lg bg-zinc-950/60 border border-zinc-800">
               {websites.map((w) => (
                 <label
@@ -145,7 +145,7 @@ export function StatusPageCreator({ websites }: StatusPageCreatorProps) {
                     type="checkbox"
                     checked={selectedWebsites.includes(w.id)}
                     onChange={() => handleToggleWebsite(w.id)}
-                    className="rounded border-zinc-700 bg-zinc-900 text-emerald-500 focus:ring-emerald-500"
+                    className="rounded border-zinc-700 bg-zinc-900 text-clay-500 focus:ring-clay-500"
                   />
                   <span className="font-medium text-zinc-200">{w.name}</span>
                 </label>
@@ -156,9 +156,9 @@ export function StatusPageCreator({ websites }: StatusPageCreatorProps) {
           <Button
             type="submit"
             disabled={loading}
-            className="w-full bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-semibold text-xs"
+            className="w-full bg-clay-500 hover:bg-clay-400 text-zinc-950 font-semibold text-xs"
           >
-            {loading ? "Publishing..." : "Publish Status Page"}
+            {loading ? "Publishing..." : "Publish page"}
           </Button>
         </CardContent>
       </form>

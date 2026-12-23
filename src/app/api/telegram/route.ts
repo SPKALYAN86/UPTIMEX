@@ -52,16 +52,15 @@ export async function POST(req: NextRequest) {
       const { client, chatId: userChatId } = await getTelegramClientForUser(session.userId);
       if (!client || !userChatId) {
         return NextResponse.json(
-          { error: "Telegram is not connected yet. Please connect your bot first." },
+          { error: "Telegram isn't connected yet. Connect a bot first." },
           { status: 400 }
         );
       }
 
-      const testMsg = `🧪 <b>UPTIMEX TEST NOTIFICATION</b>\n\n` +
-        `Your Telegram bot integration is active and working properly!\n\n` +
-        `• <b>Timestamp:</b> ${new Date().toUTCString()}\n` +
-        `• <b>Chat ID:</b> <code>${userChatId}</code>\n\n` +
-        `<i>You will receive real-time alerts whenever any monitored website experiences downtime or recovers.</i>`;
+      const testMsg = `👋 <b>UptimeX test message</b>\n\n` +
+        `Alerts are connected. When one of your sites stops answering (and when it comes back), you'll get a note here.\n\n` +
+        `• <b>Sent at:</b> ${new Date().toUTCString()}\n` +
+        `• <b>Chat ID:</b> <code>${userChatId}</code>`;
 
       try {
         await client.sendMessage({ chatId: userChatId, text: testMsg });

@@ -1,158 +1,190 @@
 import Link from "next/link";
-import { Activity, Check, ArrowRight } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
+import { Check } from "lucide-react";
+import { SiteHeader } from "@/components/site-header";
+import { SiteFooter } from "@/components/site-footer";
+
+const tiers = [
+  {
+    name: "Free",
+    price: "$0",
+    blurb: "For side projects, portfolios and the one site you really care about.",
+    features: [
+      "Up to 5 websites",
+      "Check every 5 minutes",
+      "SSRF & DNS checks built in",
+      "Telegram downtime alerts",
+      "SSL expiry tracking",
+      "1 public status page",
+      "Plain-English error notes",
+      "24 hours of response-time history",
+    ],
+    cta: "Start for free",
+    href: "/register",
+    featured: false,
+  },
+  {
+    name: "Pro",
+    price: "$19",
+    period: "/ month",
+    blurb: "For freelancers and small teams looking after client sites in production.",
+    features: [
+      "Up to 30 websites",
+      "Check every minute",
+      "SSRF & DNS checks built in",
+      "Telegram alerts with cooldowns",
+      "SSL reminders at 30, 14, 7 & 3 days",
+      "Unlimited public status pages",
+      "Scheduled maintenance windows",
+      "Priority error diagnostics",
+      "30 days of analytics & P50/P95/P99",
+    ],
+    cta: "Start 14-day trial",
+    href: "/register",
+    featured: true,
+  },
+  {
+    name: "Agency",
+    price: "$49",
+    period: "/ month",
+    blurb: "For agencies running a lot of sites and needing tighter response times.",
+    features: [
+      "Unlimited websites",
+      "Check every 30 seconds",
+      "Checks from multiple regions",
+      "Custom domain on status pages",
+      "PDF incident reports",
+      "Telegram groups & webhooks",
+      "Separate worker queue for your account",
+      "99.99% monitoring SLA",
+    ],
+    cta: "Get in touch",
+    href: "/register",
+    featured: false,
+  },
+];
 
 export default function PricingPage() {
-  const tiers = [
-    {
-      name: "Developer Free",
-      price: "$0",
-      description: "Ideal for individual developers, side projects, and personal websites.",
-      features: [
-        "Up to 5 monitored websites",
-        "5-minute monitoring interval",
-        "SSRF & DNS rebinding guard",
-        "Instant Telegram alerts",
-        "SSL certificate tracking",
-        "1 Public Status Page",
-        "UptimeX Intelligence explanations",
-        "24-hour analytics telemetry",
-      ],
-      cta: "Get Started Free",
-      href: "/register",
-      highlighted: false,
-    },
-    {
-      name: "Pro Engineer",
-      price: "$19",
-      period: "/month",
-      description: "For freelance developers, startups, and production client applications.",
-      features: [
-        "Up to 30 monitored websites",
-        "1-minute high-frequency checks",
-        "SSRF & DNS rebinding guard",
-        "Instant Telegram alerts & cooldowns",
-        "SSL certificate tracking (30, 14, 7, 3d)",
-        "Unlimited Public Status Pages",
-        "Scheduled Maintenance Windows",
-        "Priority UptimeX Intelligence diagnostics",
-        "30-day analytics & percentiles (P50/P95/P99)",
-      ],
-      cta: "Start 14-Day Trial",
-      href: "/register",
-      highlighted: true,
-    },
-    {
-      name: "Agency / Enterprise",
-      price: "$49",
-      period: "/month",
-      description: "For agencies and businesses monitoring mission-critical web applications.",
-      features: [
-        "Unlimited monitored websites",
-        "30-second sub-minute checks",
-        "Multi-region worker nodes",
-        "Custom domain status pages",
-        "Automated PDF incident reports",
-        "Telegram group & webhook integrations",
-        "Dedicated BullMQ queue isolation",
-        "99.99% Monitoring SLA guarantee",
-      ],
-      cta: "Contact Enterprise",
-      href: "/register",
-      highlighted: false,
-    },
-  ];
-
   return (
-    <div className="min-h-screen bg-zinc-950 text-zinc-100">
-      <header className="h-16 border-b border-zinc-800/80 bg-zinc-950/70 backdrop-blur-md px-6 sm:px-12 flex items-center justify-between sticky top-0 z-50">
-        <Link href="/" className="flex items-center gap-3">
-          <div className="h-9 w-9 rounded-xl bg-gradient-to-tr from-emerald-500 to-teal-400 flex items-center justify-center">
-            <Activity className="h-5 w-5 text-zinc-950 stroke-[2.5]" />
-          </div>
-          <span className="font-bold text-lg text-zinc-100">
-            Uptime<span className="text-emerald-400">X</span>
-          </span>
-        </Link>
-        <div className="flex items-center gap-4">
-          <Link href="/login">
-            <Button variant="ghost" size="sm" className="text-xs">Log In</Button>
-          </Link>
-          <Link href="/register">
-            <Button size="sm" className="bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-semibold text-xs">
-              Get Started
-            </Button>
-          </Link>
-        </div>
-      </header>
+    <div className="grain flex min-h-screen flex-col bg-paper text-ink">
+      <SiteHeader />
 
-      <div className="max-w-6xl mx-auto py-20 px-6 sm:px-12 space-y-16">
-        <div className="text-center max-w-2xl mx-auto space-y-4">
-          <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-zinc-100">
-            Simple, Transparent Pricing
-          </h1>
-          <p className="text-sm sm:text-base text-zinc-400">
-            Start for free, scale when your endpoints demand tighter intervals and advanced SLA tracking.
+      <main className="mx-auto w-full max-w-6xl flex-1 px-5 py-16 sm:px-8 sm:py-20">
+        <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
+          <div className="max-w-xl">
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-clay-700">
+              Pricing
+            </p>
+            <h1 className="mt-3 font-display text-4xl font-medium leading-tight tracking-tight sm:text-5xl">
+              Honest prices. No &ldquo;contact sales&rdquo; maze.
+            </h1>
+            <p className="mt-4 text-base leading-relaxed text-ink-soft">
+              Start on the free plan and move up only when you need faster checks or more
+              sites. Monthly billing, cancel whenever.
+            </p>
+          </div>
+          <p className="max-w-xs text-sm leading-relaxed text-ink-muted">
+            Prices are in USD. One bill per account, no per-seat maths, no setup fees.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 items-stretch">
+        <div className="mt-12 grid items-stretch gap-6 lg:grid-cols-3">
           {tiers.map((tier) => (
-            <Card
+            <div
               key={tier.name}
-              className={`flex flex-col relative ${
-                tier.highlighted
-                  ? "bg-zinc-900 border-emerald-500/50 shadow-2xl shadow-emerald-500/10"
-                  : "bg-zinc-900/50 border-zinc-800/80"
+              className={`relative flex flex-col rounded-2xl border p-7 ${
+                tier.featured
+                  ? "border-ink bg-ink text-paper-light shadow-[0_24px_60px_-32px_rgba(28,25,23,0.7)]"
+                  : "border-ink/10 bg-paper-light"
               }`}
             >
-              {tier.highlighted && (
-                <div className="absolute -top-3 left-1/2 -translate-x-1/2">
-                  <Badge variant="success" className="px-3 py-1 text-xs">
-                    Most Popular
-                  </Badge>
-                </div>
+              {tier.featured && (
+                <span className="absolute -top-3 left-7 rounded-full bg-clay-500 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-paper-light">
+                  Most teams pick this
+                </span>
               )}
-              <CardHeader>
-                <CardTitle className="text-lg font-bold">{tier.name}</CardTitle>
-                <CardDescription className="text-xs text-zinc-400 mt-1">
-                  {tier.description}
-                </CardDescription>
-                <div className="mt-4 flex items-baseline gap-1">
-                  <span className="text-4xl font-extrabold font-mono text-zinc-100">{tier.price}</span>
-                  {tier.period && <span className="text-xs text-zinc-500">{tier.period}</span>}
-                </div>
-              </CardHeader>
-              <CardContent className="flex-1 space-y-3 pt-2">
-                <span className="text-[11px] font-mono uppercase text-zinc-500 block">Features Included</span>
-                <ul className="space-y-2.5 text-xs text-zinc-300">
-                  {tier.features.map((feat, i) => (
-                    <li key={i} className="flex items-center gap-2.5">
-                      <Check className="h-4 w-4 text-emerald-400 shrink-0" />
-                      <span>{feat}</span>
-                    </li>
-                  ))}
-                </ul>
-              </CardContent>
-              <CardFooter className="pt-6 border-t border-zinc-800/60">
-                <Link href={tier.href} className="w-full">
-                  <Button
-                    className={`w-full font-bold text-xs ${
-                      tier.highlighted
-                        ? "bg-emerald-500 hover:bg-emerald-400 text-zinc-950"
-                        : "bg-zinc-800 hover:bg-zinc-700 text-zinc-100"
+
+              <div className="flex items-baseline justify-between gap-3">
+                <h2
+                  className={`font-display text-2xl font-medium ${
+                    tier.featured ? "text-paper-light" : "text-ink"
+                  }`}
+                >
+                  {tier.name}
+                </h2>
+                <div className="flex items-baseline gap-1">
+                  <span
+                    className={`font-display text-4xl font-medium ${
+                      tier.featured ? "text-paper-light" : "text-ink"
                     }`}
                   >
-                    {tier.cta} &rarr;
-                  </Button>
-                </Link>
-              </CardFooter>
-            </Card>
+                    {tier.price}
+                  </span>
+                  {tier.period && (
+                    <span
+                      className={`text-xs ${
+                        tier.featured ? "text-paper/60" : "text-ink-muted"
+                      }`}
+                    >
+                      {tier.period}
+                    </span>
+                  )}
+                </div>
+              </div>
+
+              <p
+                className={`mt-2 min-h-[2.5rem] text-sm leading-relaxed ${
+                  tier.featured ? "text-paper/70" : "text-ink-soft"
+                }`}
+              >
+                {tier.blurb}
+              </p>
+
+              <ul
+                className={`mt-6 flex-1 space-y-2.5 border-t pt-6 text-sm ${
+                  tier.featured
+                    ? "border-paper/15 text-paper/85"
+                    : "border-ink/10 text-ink-soft"
+                }`}
+              >
+                {tier.features.map((feat) => (
+                  <li key={feat} className="flex items-start gap-2.5">
+                    <Check
+                      className={`mt-0.5 h-4 w-4 shrink-0 ${
+                        tier.featured ? "text-clay-300" : "text-clay-600"
+                      }`}
+                      strokeWidth={2}
+                    />
+                    <span>{feat}</span>
+                  </li>
+                ))}
+              </ul>
+
+              <Link
+                href={tier.href}
+                className={`mt-8 block rounded-lg px-4 py-2.5 text-center text-sm font-semibold transition-colors ${
+                  tier.featured
+                    ? "bg-clay-500 text-ink hover:bg-clay-400"
+                    : "bg-ink text-paper hover:bg-clay-700"
+                }`}
+              >
+                {tier.cta}
+              </Link>
+            </div>
           ))}
         </div>
-      </div>
+
+        <div className="mt-12 flex flex-col gap-3 border-t border-ink/15 pt-8 text-sm text-ink-muted sm:flex-row sm:items-center sm:justify-between">
+          <p>Questions about which plan fits? Reply to any email we send you.</p>
+          <Link
+            href="/docs"
+            className="font-medium text-clay-700 underline decoration-clay-300 underline-offset-4 hover:text-clay-800"
+          >
+            Read the docs first &rarr;
+          </Link>
+        </div>
+      </main>
+
+      <SiteFooter />
     </div>
   );
 }

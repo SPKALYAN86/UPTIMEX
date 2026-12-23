@@ -30,7 +30,7 @@ export function WebsiteActions({ websiteId, isPaused }: WebsiteActionsProps) {
   };
 
   const deleteWebsite = async () => {
-    if (!confirm("Are you sure you want to delete this website and all associated monitoring logs?")) {
+    if (!confirm("Delete this site and all of its check history? This can't be undone.")) {
       return;
     }
     setLoading(true);
@@ -47,7 +47,7 @@ export function WebsiteActions({ websiteId, isPaused }: WebsiteActionsProps) {
   return (
     <div className="flex items-center justify-end gap-1.5">
       <Link href={`/dashboard/websites/${websiteId}`}>
-        <Button variant="ghost" size="sm" className="h-8 text-xs text-zinc-300 hover:text-emerald-400">
+        <Button variant="ghost" size="sm" className="h-8 text-xs text-zinc-300 hover:text-clay-300">
           Details
         </Button>
       </Link>
@@ -56,7 +56,7 @@ export function WebsiteActions({ websiteId, isPaused }: WebsiteActionsProps) {
         size="icon"
         onClick={togglePause}
         disabled={loading}
-        title={isPaused ? "Resume Monitoring" : "Pause Monitoring"}
+        title={isPaused ? "Resume checks" : "Pause checks"}
         className="h-8 w-8 text-zinc-400 hover:text-zinc-200"
       >
         {isPaused ? <Play className="h-3.5 w-3.5 text-emerald-400" /> : <Pause className="h-3.5 w-3.5" />}
@@ -66,7 +66,7 @@ export function WebsiteActions({ websiteId, isPaused }: WebsiteActionsProps) {
         size="icon"
         onClick={deleteWebsite}
         disabled={loading}
-        title="Delete Website"
+        title="Delete site"
         className="h-8 w-8 text-zinc-400 hover:text-red-400"
       >
         <Trash2 className="h-3.5 w-3.5" />

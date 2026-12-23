@@ -37,15 +37,15 @@ export default async function WebsitesPage() {
     <div className="space-y-6 max-w-7xl mx-auto">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-bold tracking-tight text-zinc-100">Websites</h2>
+          <h2 className="font-display text-3xl font-medium tracking-tight text-zinc-100">Sites</h2>
           <p className="text-sm text-zinc-400 mt-1">
-            Manage your monitored endpoints, health check frequencies, and alerts.
+            Every site you&rsquo;re watching, how often it&rsquo;s checked and what it last said.
           </p>
         </div>
         <Link href="/dashboard/websites/new">
-          <Button className="gap-2 bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-semibold">
+          <Button className="gap-2 bg-clay-500 hover:bg-clay-400 text-zinc-950 font-semibold">
             <Plus className="h-4 w-4" />
-            Add Website
+            Add a site
           </Button>
         </Link>
       </div>
@@ -55,13 +55,13 @@ export default async function WebsitesPage() {
           {websites.length === 0 ? (
             <div className="p-16 text-center">
               <Globe className="h-12 w-12 text-zinc-600 mx-auto mb-4" />
-              <h3 className="text-base font-semibold text-zinc-200">No websites monitored</h3>
+              <h3 className="text-base font-semibold text-zinc-200">No sites yet</h3>
               <p className="text-sm text-zinc-400 mt-1 mb-6 max-w-md mx-auto">
-                Add your websites, APIs, or internal microservices to begin real-time monitoring and downtime detection.
+                Add a URL and we&rsquo;ll start checking it on a schedule. You can pause or remove it any time.
               </p>
               <Link href="/dashboard/websites/new">
-                <Button className="bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-semibold">
-                  Add New Website
+                <Button className="bg-clay-500 hover:bg-clay-400 text-zinc-950 font-semibold">
+                  Add a site
                 </Button>
               </Link>
             </div>
@@ -70,12 +70,12 @@ export default async function WebsitesPage() {
               <table className="w-full text-left text-sm">
                 <thead className="bg-zinc-950/40 text-[11px] font-semibold text-zinc-400 uppercase tracking-wider font-mono border-b border-zinc-800/80">
                   <tr>
-                    <th className="py-3.5 px-6">Website</th>
+                    <th className="py-3.5 px-6">Site</th>
                     <th className="py-3.5 px-4">Status</th>
-                    <th className="py-3.5 px-4">Interval</th>
-                    <th className="py-3.5 px-4">Response Time</th>
-                    <th className="py-3.5 px-4">Health Score</th>
-                    <th className="py-3.5 px-4">Last Checked</th>
+                    <th className="py-3.5 px-4">Every</th>
+                    <th className="py-3.5 px-4">Last response</th>
+                    <th className="py-3.5 px-4">Health</th>
+                    <th className="py-3.5 px-4">Checked</th>
                     <th className="py-3.5 px-6 text-right">Actions</th>
                   </tr>
                 </thead>
@@ -86,7 +86,7 @@ export default async function WebsitesPage() {
                       <tr key={site.id} className="hover:bg-zinc-800/20 transition-colors">
                         <td className="py-4 px-6">
                           <Link href={`/dashboard/websites/${site.id}`} className="group block">
-                            <span className="font-semibold text-zinc-200 group-hover:text-emerald-400 transition-colors">
+                            <span className="font-semibold text-zinc-200 group-hover:text-clay-300 transition-colors">
                               {site.name}
                             </span>
                             <span className="block text-xs text-zinc-500 font-mono truncate max-w-xs mt-0.5">
@@ -96,13 +96,13 @@ export default async function WebsitesPage() {
                         </td>
                         <td className="py-4 px-4">
                           {site.currentStatus === "OPERATIONAL" && (
-                            <Badge variant="success">Operational</Badge>
+                            <Badge variant="success">Up</Badge>
                           )}
                           {site.currentStatus === "DOWN" && (
                             <Badge variant="destructive">Down</Badge>
                           )}
                           {site.currentStatus === "DEGRADED" && (
-                            <Badge variant="warning">Degraded</Badge>
+                            <Badge variant="warning">Slow</Badge>
                           )}
                           {site.currentStatus === "MAINTENANCE" && (
                             <Badge variant="info">Maintenance</Badge>
@@ -115,7 +115,7 @@ export default async function WebsitesPage() {
                           {site.intervalMinutes} min
                         </td>
                         <td className="py-4 px-4 font-mono text-xs text-zinc-300">
-                          {latest ? formatMs(latest.responseTimeMs) : "Pending"}
+                          {latest ? formatMs(latest.responseTimeMs) : "Waiting"}
                         </td>
                         <td className="py-4 px-4 font-mono text-xs font-bold">
                           <span
@@ -133,7 +133,7 @@ export default async function WebsitesPage() {
                         <td className="py-4 px-4 text-xs text-zinc-400 font-mono">
                           {site.lastCheckedAt
                             ? new Date(site.lastCheckedAt).toLocaleTimeString()
-                            : "Never"}
+                            : "Not yet"}
                         </td>
                         <td className="py-4 px-6 text-right">
                           <WebsiteActions websiteId={site.id} isPaused={site.isPaused} />

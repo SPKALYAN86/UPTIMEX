@@ -71,11 +71,11 @@ export function MaintenanceCreator({ websites }: MaintenanceCreatorProps) {
       <form onSubmit={handleSubmit}>
         <CardHeader>
           <CardTitle className="text-base font-semibold flex items-center gap-2">
-            <Plus className="h-4 w-4 text-emerald-400" />
-            Schedule Window
+            <Plus className="h-4 w-4 text-clay-300" />
+            Plan some work
           </CardTitle>
           <CardDescription className="text-xs">
-            Silence alerts and prevent false downtime reporting during upgrades.
+            We&rsquo;ll pause alerts for this site while the window is open.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -87,12 +87,12 @@ export function MaintenanceCreator({ websites }: MaintenanceCreatorProps) {
           )}
 
           <div className="space-y-1.5">
-            <Label htmlFor="maintSite" className="text-xs">Target Website</Label>
+            <Label htmlFor="maintSite" className="text-xs">Site</Label>
             <select
               id="maintSite"
               value={websiteId}
               onChange={(e) => setWebsiteId(e.target.value)}
-              className="w-full h-10 rounded-lg border border-zinc-800 bg-zinc-950/70 px-3 py-2 text-xs text-zinc-200 focus:outline-none focus:ring-2 focus:ring-emerald-500/50"
+              className="w-full h-10 rounded-lg border border-zinc-800 bg-zinc-950/70 px-3 py-2 text-xs text-zinc-200 focus:outline-none focus:ring-2 focus:ring-clay-500/40"
               required
             >
               {websites.map((w) => (
@@ -104,10 +104,10 @@ export function MaintenanceCreator({ websites }: MaintenanceCreatorProps) {
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="maintTitle" className="text-xs">Maintenance Title</Label>
+            <Label htmlFor="maintTitle" className="text-xs">Title</Label>
             <Input
               id="maintTitle"
-              placeholder="e.g. Database Migration v2.4"
+              placeholder="e.g. Database upgrade"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               required
@@ -115,10 +115,10 @@ export function MaintenanceCreator({ websites }: MaintenanceCreatorProps) {
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="maintDesc" className="text-xs">Description (Optional)</Label>
+            <Label htmlFor="maintDesc" className="text-xs">Description (optional)</Label>
             <Input
               id="maintDesc"
-              placeholder="Scheduled server patching and failover test"
+              placeholder="e.g. Server upgrade and restart"
               value={description}
               onChange={(e) => setDescription(e.target.value)}
             />
@@ -126,7 +126,7 @@ export function MaintenanceCreator({ websites }: MaintenanceCreatorProps) {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="space-y-1.5">
-              <Label htmlFor="startsAt" className="text-xs">Start Time</Label>
+              <Label htmlFor="startsAt" className="text-xs">Starts</Label>
               <Input
                 id="startsAt"
                 type="datetime-local"
@@ -137,7 +137,7 @@ export function MaintenanceCreator({ websites }: MaintenanceCreatorProps) {
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="endsAt" className="text-xs">End Time</Label>
+              <Label htmlFor="endsAt" className="text-xs">Ends</Label>
               <Input
                 id="endsAt"
                 type="datetime-local"
@@ -150,8 +150,8 @@ export function MaintenanceCreator({ websites }: MaintenanceCreatorProps) {
 
           <div className="flex items-center justify-between pt-2 border-t border-zinc-800/60">
             <div>
-              <span className="text-xs font-medium text-zinc-200">Suppress Telegram Alerts</span>
-              <p className="text-[11px] text-zinc-500">Mute downtime pings during window</p>
+              <span className="text-xs font-medium text-zinc-200">Hold Telegram alerts</span>
+              <p className="text-[11px] text-zinc-500">No downtime messages while this window is active</p>
             </div>
             <Switch checked={suppressAlerts} onCheckedChange={setSuppressAlerts} />
           </div>
@@ -159,9 +159,9 @@ export function MaintenanceCreator({ websites }: MaintenanceCreatorProps) {
           <Button
             type="submit"
             disabled={loading}
-            className="w-full bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-semibold text-xs"
+            className="w-full bg-clay-500 hover:bg-clay-400 text-zinc-950 font-semibold text-xs"
           >
-            {loading ? "Scheduling..." : "Schedule Maintenance"}
+            {loading ? "Scheduling..." : "Schedule window"}
           </Button>
         </CardContent>
       </form>

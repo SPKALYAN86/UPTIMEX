@@ -4,34 +4,34 @@
 
 @layer base {
   :root {
-    --background: 224 71% 4%;
-    --foreground: 213 31% 91%;
+    --background: 36 20% 8%;
+    --foreground: 38 35% 90%;
 
-    --muted: 223 47% 11%;
-    --muted-foreground: 215.4 16.3% 56.9%;
+    --muted: 32 12% 15%;
+    --muted-foreground: 34 10% 62%;
 
-    --popover: 224 71% 4%;
-    --popover-foreground: 215 20.2% 65.1%;
+    --popover: 36 20% 8%;
+    --popover-foreground: 38 30% 85%;
 
-    --card: 224 71% 4%;
-    --card-foreground: 213 31% 91%;
+    --card: 36 20% 8%;
+    --card-foreground: 38 35% 90%;
 
-    --border: 216 34% 17%;
-    --input: 216 34% 17%;
+    --border: 32 14% 22%;
+    --input: 32 14% 22%;
 
-    --primary: 160 84% 39%; /* Emerald 500 */
-    --primary-foreground: 224 71% 4%;
+    --primary: 15 60% 54%; /* Clay */
+    --primary-foreground: 36 30% 8%;
 
-    --secondary: 222 47% 11%;
-    --secondary-foreground: 210 40% 98%;
+    --secondary: 34 12% 16%;
+    --secondary-foreground: 38 35% 92%;
 
-    --accent: 216 34% 17%;
-    --accent-foreground: 210 40% 98%;
+    --accent: 32 14% 20%;
+    --accent-foreground: 38 35% 92%;
 
-    --destructive: 0 63% 31%;
-    --destructive-foreground: 210 40% 98%;
+    --destructive: 8 62% 44%;
+    --destructive-foreground: 38 35% 95%;
 
-    --ring: 160 84% 39%;
+    --ring: 15 60% 54%;
     --radius: 0.75rem;
   }
 
@@ -51,7 +51,7 @@
     --border: 214.3 31.8% 91.4%;
     --input: 214.3 31.8% 91.4%;
 
-    --primary: 160 84% 39%;
+    --primary: 15 60% 54%;
     --primary-foreground: 0 0% 100%;
 
     --secondary: 210 40% 96.1%;
@@ -63,7 +63,7 @@
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 210 40% 98%;
 
-    --ring: 160 84% 39%;
+    --ring: 15 60% 54%;
     --radius: 0.75rem;
   }
 }
@@ -75,6 +75,45 @@
   body {
     @apply bg-background text-foreground;
     font-feature-settings: "rlig" 1, "calt" 1;
+    text-rendering: optimizeLegibility;
+  }
+}
+
+@layer utilities {
+  /* Subtle paper grain for the light marketing pages */
+  .grain::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    pointer-events: none;
+    opacity: 0.04;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 220 220' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  .paper-lines {
+    background-image: linear-gradient(
+      to right,
+      rgba(28, 25, 23, 0.06) 1px,
+      transparent 1px
+    );
+    background-size: 72px 100%;
+  }
+
+  .highlight-swipe {
+    background-image: linear-gradient(
+      to top,
+      rgba(224, 128, 96, 0.35) 0.32em,
+      transparent 0.32em
+    );
+    background-repeat: no-repeat;
+  }
+
+  .underline-sketch {
+    text-decoration: underline;
+    text-decoration-color: rgba(207, 98, 66, 0.65);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 5px;
   }
 }
 

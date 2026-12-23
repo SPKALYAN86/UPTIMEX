@@ -70,9 +70,9 @@ export default function NewWebsitePage() {
                 <Globe className="h-5 w-5" />
               </div>
               <div>
-                <CardTitle className="text-lg">Add Website to Monitor</CardTitle>
+                <CardTitle className="text-lg">Add a site</CardTitle>
                 <CardDescription className="text-xs">
-                  Automated periodic health checks, SSRF-protected DNS resolution, and Telegram alerts.
+                  We&rsquo;ll check this URL on a schedule and let you know if it stops answering.
                 </CardDescription>
               </div>
             </div>
@@ -87,10 +87,10 @@ export default function NewWebsitePage() {
             )}
 
             <div className="space-y-2">
-              <Label htmlFor="name">Website / Service Name</Label>
+              <Label htmlFor="name">Name</Label>
               <Input
                 id="name"
-                placeholder="e.g. Production API, Client Marketing Site"
+                placeholder="e.g. Acme store, Client API"
                 value={formData.name}
                 onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                 required
@@ -98,7 +98,7 @@ export default function NewWebsitePage() {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="url">Target URL</Label>
+              <Label htmlFor="url">URL</Label>
               <Input
                 id="url"
                 type="url"
@@ -109,26 +109,26 @@ export default function NewWebsitePage() {
               />
               <p className="text-[11px] text-zinc-500 flex items-center gap-1">
                 <Shield className="h-3 w-3 text-emerald-400" />
-                Guarded against SSRF, internal IP addresses, and cloud metadata probes.
+                Private addresses and cloud metadata endpoints are blocked before we fetch anything.
               </p>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label htmlFor="interval">Monitoring Frequency</Label>
+                <Label htmlFor="interval">How often?</Label>
                 <select
                   id="interval"
                   value={formData.intervalMinutes}
                   onChange={(e) =>
                     setFormData({ ...formData, intervalMinutes: Number(e.target.value) })
                   }
-                  className="w-full h-10 rounded-lg border border-zinc-800 bg-zinc-950/70 px-3 py-2 text-sm text-zinc-200 focus:outline-none focus:ring-2 focus:ring-emerald-500/50"
+                  className="w-full h-10 rounded-lg border border-zinc-800 bg-zinc-950/70 px-3 py-2 text-sm text-zinc-200 focus:outline-none focus:ring-2 focus:ring-clay-500/40"
                 >
-                  <option value={1}>Every 1 minute (High Frequency)</option>
-                  <option value={5}>Every 5 minutes (Recommended)</option>
+                  <option value={1}>Every minute</option>
+                  <option value={5}>Every 5 minutes (good default)</option>
                   <option value={10}>Every 10 minutes</option>
                   <option value={30}>Every 30 minutes</option>
-                  <option value={60}>Every 60 minutes</option>
+                  <option value={60}>Every hour</option>
                 </select>
               </div>
 
@@ -140,10 +140,10 @@ export default function NewWebsitePage() {
                   onChange={(e) =>
                     setFormData({ ...formData, httpMethod: e.target.value })
                   }
-                  className="w-full h-10 rounded-lg border border-zinc-800 bg-zinc-950/70 px-3 py-2 text-sm text-zinc-200 focus:outline-none focus:ring-2 focus:ring-emerald-500/50"
+                  className="w-full h-10 rounded-lg border border-zinc-800 bg-zinc-950/70 px-3 py-2 text-sm text-zinc-200 focus:outline-none focus:ring-2 focus:ring-clay-500/40"
                 >
-                  <option value="GET">GET (Standard)</option>
-                  <option value="HEAD">HEAD (Fast Ping)</option>
+                  <option value="GET">GET</option>
+                  <option value="HEAD">HEAD (headers only)</option>
                   <option value="POST">POST</option>
                 </select>
               </div>
@@ -151,7 +151,7 @@ export default function NewWebsitePage() {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label htmlFor="timeout">HTTP Timeout (ms)</Label>
+                <Label htmlFor="timeout">Timeout (ms)</Label>
                 <Input
                   id="timeout"
                   type="number"
@@ -166,7 +166,7 @@ export default function NewWebsitePage() {
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="failureThreshold">Consecutive Failures Before Alert</Label>
+                <Label htmlFor="failureThreshold">Failures before alerting</Label>
                 <Input
                   id="failureThreshold"
                   type="number"
@@ -178,16 +178,16 @@ export default function NewWebsitePage() {
                   }
                 />
                 <p className="text-[11px] text-zinc-500">
-                  Prevents false positives from temporary network hiccups.
+                  How many failed checks in a row before we call it an incident.
                 </p>
               </div>
             </div>
 
             <div className="pt-2 border-t border-zinc-800/80 flex items-center justify-between">
               <div>
-                <span className="text-sm font-medium text-zinc-200">SSL Certificate Monitoring</span>
+                <span className="text-sm font-medium text-zinc-200">Watch SSL certificate</span>
                 <p className="text-xs text-zinc-500">
-                  Track expiration dates and receive warning alerts 30, 14, 7, and 3 days prior.
+                  We&rsquo;ll warn you 30, 14, 7 and 3 days before the certificate expires.
                 </p>
               </div>
               <Switch
@@ -208,9 +208,9 @@ export default function NewWebsitePage() {
             <Button
               type="submit"
               disabled={loading}
-              className="bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-semibold"
+              className="bg-clay-500 hover:bg-clay-400 text-zinc-950 font-semibold"
             >
-              {loading ? "Checking & Saving..." : "Start Monitoring"}
+              {loading ? "Checking the URL..." : "Start checking"}
             </Button>
           </CardFooter>
         </form>

@@ -7,7 +7,7 @@ import {
   ArrowLeft,
   AlertTriangle,
   CheckCircle2,
-  Sparkles,
+  FileText,
   Clock,
   ShieldAlert,
   Server,
@@ -77,7 +77,7 @@ export function IncidentDetailView({
           className="inline-flex items-center gap-2 text-xs text-zinc-400 hover:text-zinc-200 transition-colors"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
-          Back to Incidents
+          Back to incidents
         </Link>
 
         {/* Status transition buttons */}
@@ -92,7 +92,7 @@ export function IncidentDetailView({
                   disabled={updatingStatus}
                   className="text-xs"
                 >
-                  Mark as Identified
+                  Identified
                 </Button>
               )}
               {incident.status === "IDENTIFIED" && (
@@ -103,16 +103,16 @@ export function IncidentDetailView({
                   disabled={updatingStatus}
                   className="text-xs"
                 >
-                  Mark as Monitoring
+                  Watching
                 </Button>
               )}
               <Button
                 size="sm"
                 onClick={() => handleUpdateStatus("RESOLVED")}
                 disabled={updatingStatus}
-                className="bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-semibold text-xs"
+                className="bg-clay-500 hover:bg-clay-400 text-zinc-950 font-semibold text-xs"
               >
-                Mark as Resolved
+                Mark resolved
               </Button>
             </>
           )}
@@ -120,13 +120,13 @@ export function IncidentDetailView({
       </div>
 
       {/* Incident Header Card */}
-      <div className="rounded-xl border border-zinc-800/80 bg-zinc-900/60 p-6 backdrop-blur-md">
+      <div className="rounded-2xl border border-zinc-800/80 bg-zinc-900/60 p-6">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="flex items-center gap-4">
             <div
               className={`h-12 w-12 rounded-xl flex items-center justify-center ${
                 incident.status === "RESOLVED"
-                  ? "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20"
+                  ? "bg-clay-500/10 text-clay-300 border border-clay-500/20"
                   : "bg-red-500/10 text-red-400 border border-red-500/20 animate-pulse"
               }`}
             >
@@ -134,7 +134,7 @@ export function IncidentDetailView({
             </div>
             <div>
               <div className="flex items-center gap-3">
-                <h2 className="text-xl font-bold text-zinc-100">{incident.website.name} Outage</h2>
+                <h2 className="font-display text-2xl font-medium text-zinc-100">{incident.website.name} outage</h2>
                 {incident.status === "INVESTIGATING" && (
                   <Badge variant="destructive">Investigating</Badge>
                 )}
@@ -169,19 +169,18 @@ export function IncidentDetailView({
         </div>
       </div>
 
-      {/* AI Intelligence Card ("Explain This Error") */}
-      <Card className="bg-zinc-900/60 border-zinc-800/80 overflow-hidden relative">
-        <div className="absolute top-0 right-0 w-96 h-96 bg-gradient-to-bl from-emerald-500/10 via-teal-500/5 to-transparent blur-3xl pointer-events-none" />
+      {/* Error explanation */}
+      <Card className="relative overflow-hidden">
 
         <CardHeader className="flex flex-row items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="p-2 rounded-lg bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-              <Sparkles className="h-4 w-4" />
+            <div className="p-2 rounded-lg bg-clay-500/10 text-clay-300 border border-clay-500/20">
+              <FileText className="h-4 w-4" />
             </div>
             <div>
-              <CardTitle className="text-base font-semibold">UptimeX Intelligence</CardTitle>
+              <CardTitle className="text-base font-semibold">What went wrong?</CardTitle>
               <CardDescription className="text-xs text-zinc-400">
-                AI systems diagnostic & root-cause analysis (Safe, cached, non-blocking)
+                A plain-English note about this failure and what to check first. Optional, and it never blocks checks.
               </CardDescription>
             </div>
           </div>
@@ -190,10 +189,10 @@ export function IncidentDetailView({
             size="sm"
             onClick={handleExplainError}
             disabled={explaining}
-            className="gap-2 bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-semibold text-xs shadow-md shadow-emerald-500/10"
+            className="gap-2 text-xs"
           >
-            <Sparkles className={`h-3.5 w-3.5 ${explaining ? "animate-spin" : ""}`} />
-            {explaining ? "Analyzing Telemetry..." : "Explain This Error"}
+            <FileText className="h-3.5 w-3.5" />
+            {explaining ? "Writing a note..." : "Explain this error"}
           </Button>
         </CardHeader>
 
@@ -202,7 +201,7 @@ export function IncidentDetailView({
             <div className="p-8 text-center border border-dashed border-zinc-800 rounded-xl bg-zinc-950/30">
               <Server className="h-8 w-8 text-zinc-600 mx-auto mb-2" />
               <p className="text-xs text-zinc-400 max-w-md mx-auto">
-                Click <b>Explain This Error</b> to translate raw network codes and HTTP errors into human-readable diagnostics with possible root causes and troubleshooting steps.
+                Hit <b>Explain this error</b> and we&rsquo;ll turn the raw code into a short explanation, likely causes and a few things to check. You can come back to it later; notes are saved with the incident.
               </p>
             </div>
           ) : (
@@ -230,7 +229,7 @@ export function IncidentDetailView({
                   </div>
                   {explanation.isFallback && (
                     <Badge variant="outline" className="text-[10px] text-zinc-400 border-zinc-700">
-                      Deterministic Engine
+                      Built-in guide
                     </Badge>
                   )}
                 </div>
@@ -239,20 +238,20 @@ export function IncidentDetailView({
               {/* Human Explanation */}
               <div>
                 <h4 className="text-xs font-semibold text-zinc-300 uppercase tracking-wider font-mono mb-2">
-                  What Happened
+                  In plain English
                 </h4>
                 <p className="text-sm text-zinc-300 leading-relaxed bg-zinc-950/40 p-4 rounded-xl border border-zinc-800/60">
                   {explanation.humanExplanation}
                 </p>
               </div>
 
-              {/* Possible Causes & Troubleshooting Steps Grid */}
+              {/* Likely causes & Troubleshooting Steps Grid */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {/* Possible Causes */}
+                {/* Likely causes */}
                 <div className="rounded-xl bg-zinc-950/40 border border-zinc-800/60 p-4">
                   <h4 className="text-xs font-semibold text-amber-400 uppercase tracking-wider font-mono mb-3 flex items-center gap-2">
                     <AlertTriangle className="h-3.5 w-3.5" />
-                    Possible Causes
+                    Likely causes
                   </h4>
                   <ul className="space-y-2 text-xs text-zinc-300">
                     {explanation.possibleCauses?.map((cause: string, i: number) => (
@@ -268,7 +267,7 @@ export function IncidentDetailView({
                 <div className="rounded-xl bg-zinc-950/40 border border-zinc-800/60 p-4">
                   <h4 className="text-xs font-semibold text-emerald-400 uppercase tracking-wider font-mono mb-3 flex items-center gap-2">
                     <CheckCircle2 className="h-3.5 w-3.5" />
-                    Suggested Troubleshooting Steps
+                    What to check next
                   </h4>
                   <ul className="space-y-2 text-xs text-zinc-300">
                     {explanation.troubleshootingSteps?.map((step: string, i: number) => (
@@ -288,9 +287,9 @@ export function IncidentDetailView({
       {/* Incident Event Timeline */}
       <Card className="bg-zinc-900/60 border-zinc-800/80">
         <CardHeader>
-          <CardTitle className="text-base font-semibold">Incident Lifecycle & Timeline</CardTitle>
+          <CardTitle className="text-base font-semibold">Timeline</CardTitle>
           <CardDescription className="text-xs text-zinc-400">
-            Audit log of state transitions and recovery verifications
+            What happened with this incident, in order.
           </CardDescription>
         </CardHeader>
         <CardContent>

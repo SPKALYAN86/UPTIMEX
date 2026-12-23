@@ -34,9 +34,9 @@ export default async function StatusPagesDashboardPage() {
   return (
     <div className="space-y-8 max-w-7xl mx-auto">
       <div>
-        <h2 className="text-2xl font-bold tracking-tight text-zinc-100">Public Status Pages</h2>
+        <h2 className="font-display text-3xl font-medium tracking-tight text-zinc-100">Status pages</h2>
         <p className="text-sm text-zinc-400 mt-1">
-          Publish transparent, branded uptime status pages for your users, customers, and team.
+          A simple public page showing which of your services are up, plus what happened recently.
         </p>
       </div>
 
@@ -48,14 +48,14 @@ export default async function StatusPagesDashboardPage() {
 
         {/* Existing Status Pages List */}
         <div className="lg:col-span-2 space-y-4">
-          <h3 className="text-base font-semibold text-zinc-200">Your Active Status Pages</h3>
+          <h3 className="text-base font-semibold text-zinc-200">Your pages</h3>
           {statusPages.length === 0 ? (
             <Card className="bg-zinc-900/60 border-zinc-800/80">
               <CardContent className="p-12 text-center">
                 <Share2 className="h-10 w-10 text-zinc-600 mx-auto mb-3" />
-                <h4 className="text-sm font-semibold text-zinc-200">No status pages created yet</h4>
+                <h4 className="text-sm font-semibold text-zinc-200">No status pages yet</h4>
                 <p className="text-xs text-zinc-400 mt-1">
-                  Create your first public status page using the form on the left.
+                  Make one with the form on the left. You can pick which sites appear on it.
                 </p>
               </CardContent>
             </Card>
@@ -64,14 +64,14 @@ export default async function StatusPagesDashboardPage() {
               <Card key={page.id} className="bg-zinc-900/60 border-zinc-800/80">
                 <CardHeader className="flex flex-row items-center justify-between pb-3">
                   <div>
-                    <CardTitle className="text-base font-bold text-zinc-100">{page.title}</CardTitle>
-                    <CardDescription className="text-xs font-mono text-emerald-400 mt-0.5">
+                    <CardTitle className="font-display text-lg font-medium text-zinc-100">{page.title}</CardTitle>
+                    <CardDescription className="mt-0.5 font-mono text-xs text-clay-300">
                       /status/{page.slug}
                     </CardDescription>
                   </div>
                   <Link href={`/status/${page.slug}`} target="_blank">
                     <Button size="sm" variant="outline" className="h-8 gap-1.5 text-xs border-zinc-700/60">
-                      View Live
+                      Open page
                       <ExternalLink className="h-3 w-3" />
                     </Button>
                   </Link>
@@ -82,7 +82,7 @@ export default async function StatusPagesDashboardPage() {
                   )}
                   <div className="pt-2 border-t border-zinc-800/60">
                     <span className="text-[11px] font-mono uppercase text-zinc-500 block mb-2">
-                      Included Endpoints ({page.websites.length})
+                      Sites on this page ({page.websites.length})
                     </span>
                     <div className="flex flex-wrap gap-2">
                       {page.websites.map((w) => (

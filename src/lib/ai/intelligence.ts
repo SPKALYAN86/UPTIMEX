@@ -295,8 +295,8 @@ export async function getErrorExplanation(params: {
       },
     });
 
-    const prompt = `You are UptimeX Intelligence, an expert SRE and systems diagnostic engine.
-Analyze the following website monitoring incident and explain what happened in clear, actionable terms:
+    const prompt = `You are the error-note helper for UptimeX, a small uptime monitor. Write like an experienced SRE explaining a failure to a teammate: plain, direct, calm, and practical. Avoid hype and filler.
+Look at this failed check and explain what probably happened:
 
 Target URL: ${params.websiteUrl || "Unknown"}
 HTTP Status Code: ${params.statusCode || "None"}
@@ -306,11 +306,11 @@ Error Message: ${sanitizedMsg}
 Respond ONLY in valid JSON matching this schema:
 {
   "technicalError": "Brief technical summary",
-  "humanExplanation": "Clear explanation of what happened for developers and devops",
+  "humanExplanation": "Short plain-English explanation of what happened",
   "possibleCauses": ["cause 1", "cause 2", "cause 3", "cause 4"],
   "troubleshootingSteps": ["step 1", "step 2", "step 3", "step 4"],
   "severityAssessment": "LOW" | "MEDIUM" | "HIGH" | "CRITICAL",
-  "incidentSummary": "1 sentence executive summary"
+  "incidentSummary": "One-sentence summary"
 }`;
 
     const result = await model.generateContent(prompt);

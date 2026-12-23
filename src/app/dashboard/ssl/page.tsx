@@ -24,9 +24,9 @@ export default async function SslMonitoringPage() {
   return (
     <div className="space-y-6 max-w-7xl mx-auto">
       <div>
-        <h2 className="text-2xl font-bold tracking-tight text-zinc-100">SSL Certificate Monitoring</h2>
+        <h2 className="font-display text-3xl font-medium tracking-tight text-zinc-100">SSL certificates</h2>
         <p className="text-sm text-zinc-400 mt-1">
-          Automated TLS handshake verification, days-to-expiration tracking, and proactive renewal alerts.
+          Certificates we&rsquo;ve seen on your sites, sorted by how soon they expire.
         </p>
       </div>
 
@@ -35,13 +35,13 @@ export default async function SslMonitoringPage() {
           {certificates.length === 0 ? (
             <div className="p-16 text-center">
               <ShieldCheck className="h-12 w-12 text-zinc-600 mx-auto mb-4" />
-              <h3 className="text-base font-semibold text-zinc-200">No SSL certificates monitored</h3>
+              <h3 className="text-base font-semibold text-zinc-200">No certificates yet</h3>
               <p className="text-sm text-zinc-400 mt-1 mb-6 max-w-md mx-auto">
-                Add an HTTPS website to your dashboard to automatically inspect and monitor certificate expiration.
+                Add an HTTPS site and we&rsquo;ll inspect its certificate on the first check.
               </p>
               <Link href="/dashboard/websites/new">
-                <Button className="bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-semibold">
-                  Add HTTPS Website
+                <Button className="bg-clay-500 hover:bg-clay-400 text-zinc-950 font-semibold">
+                  Add an HTTPS site
                 </Button>
               </Link>
             </div>
@@ -50,13 +50,13 @@ export default async function SslMonitoringPage() {
               <table className="w-full text-left text-sm">
                 <thead className="bg-zinc-950/40 text-[11px] font-semibold text-zinc-400 uppercase tracking-wider font-mono border-b border-zinc-800/80">
                   <tr>
-                    <th className="py-3.5 px-6">Domain / Website</th>
-                    <th className="py-3.5 px-4">Validity Status</th>
-                    <th className="py-3.5 px-4">Issuer (CA)</th>
-                    <th className="py-3.5 px-4">Days Remaining</th>
-                    <th className="py-3.5 px-4">Expires On</th>
-                    <th className="py-3.5 px-4">Alert Milestones</th>
-                    <th className="py-3.5 px-6 text-right">Refresh</th>
+                    <th className="py-3.5 px-6">Site</th>
+                    <th className="py-3.5 px-4">Status</th>
+                    <th className="py-3.5 px-4">Issued by</th>
+                    <th className="py-3.5 px-4">Days left</th>
+                    <th className="py-3.5 px-4">Expires</th>
+                    <th className="py-3.5 px-4">Reminders sent</th>
+                    <th className="py-3.5 px-6 text-right"></th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-zinc-800/60 font-mono text-xs">
@@ -66,7 +66,7 @@ export default async function SslMonitoringPage() {
                       <tr key={cert.id} className="hover:bg-zinc-800/20 transition-colors">
                         <td className="py-4 px-6 font-sans">
                           <Link href={`/dashboard/websites/${cert.website.id}`} className="group block">
-                            <span className="font-semibold text-zinc-200 group-hover:text-emerald-400 transition-colors">
+                            <span className="font-semibold text-zinc-200 group-hover:text-clay-300 transition-colors">
                               {cert.website.name}
                             </span>
                             <span className="block text-xs text-zinc-500 font-mono truncate max-w-xs mt-0.5">
@@ -76,13 +76,13 @@ export default async function SslMonitoringPage() {
                         </td>
                         <td className="py-4 px-4 font-sans">
                           {cert.isValid ? (
-                            <Badge variant="success">Valid & Trusted</Badge>
+                            <Badge variant="success">Valid</Badge>
                           ) : (
-                            <Badge variant="destructive">Untrusted / Expired</Badge>
+                            <Badge variant="destructive">Not trusted</Badge>
                           )}
                         </td>
                         <td className="py-4 px-4 text-zinc-300 font-sans truncate max-w-xs">
-                          {cert.issuer || "Unknown CA"}
+                          {cert.issuer || "Unknown"}
                         </td>
                         <td className="py-4 px-4 font-bold">
                           <span

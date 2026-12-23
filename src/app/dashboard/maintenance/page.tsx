@@ -31,9 +31,9 @@ export default async function MaintenancePage() {
   return (
     <div className="space-y-8 max-w-7xl mx-auto">
       <div>
-        <h2 className="text-2xl font-bold tracking-tight text-zinc-100">Maintenance Windows</h2>
+        <h2 className="font-display text-3xl font-medium tracking-tight text-zinc-100">Maintenance windows</h2>
         <p className="text-sm text-zinc-400 mt-1">
-          Schedule planned downtime to suppress false-alarm Telegram alerts and mark endpoints in maintenance mode.
+          Block out planned work and we&rsquo;ll hold alerts until the window closes.
         </p>
       </div>
 
@@ -43,14 +43,14 @@ export default async function MaintenancePage() {
         </div>
 
         <div className="lg:col-span-2 space-y-4">
-          <h3 className="text-base font-semibold text-zinc-200">Scheduled Windows</h3>
+          <h3 className="text-base font-semibold text-zinc-200">Your windows</h3>
           {windows.length === 0 ? (
             <Card className="bg-zinc-900/60 border-zinc-800/80">
               <CardContent className="p-12 text-center">
                 <Clock className="h-10 w-10 text-zinc-600 mx-auto mb-3" />
-                <h4 className="text-sm font-semibold text-zinc-200">No maintenance scheduled</h4>
+                <h4 className="text-sm font-semibold text-zinc-200">No maintenance planned</h4>
                 <p className="text-xs text-zinc-400 mt-1">
-                  Schedule windows ahead of migrations or deployments to prevent unnecessary downtime alerts.
+                  Add a window before a deploy or migration and downtime alerts will be held until it ends.
                 </p>
               </CardContent>
             </Card>
@@ -65,12 +65,12 @@ export default async function MaintenancePage() {
                     <div>
                       <div className="flex items-center gap-2">
                         <CardTitle className="text-base font-semibold text-zinc-100">{win.title}</CardTitle>
-                        {isOngoing && <Badge variant="info">Currently In Progress</Badge>}
-                        {isPast && <Badge variant="outline">Completed</Badge>}
+                        {isOngoing && <Badge variant="info">In progress</Badge>}
+                        {isPast && <Badge variant="outline">Done</Badge>}
                         {!isOngoing && !isPast && <Badge variant="warning">Upcoming</Badge>}
                       </div>
                       <CardDescription className="text-xs text-zinc-400 mt-1">
-                        Endpoint: <span className="font-semibold text-zinc-200">{win.website.name}</span>
+                        Site: <span className="font-semibold text-zinc-200">{win.website.name}</span>
                       </CardDescription>
                     </div>
                     <MaintenanceDeleteButton windowId={win.id} />
@@ -85,7 +85,7 @@ export default async function MaintenancePage() {
                         <>
                           <span>&bull;</span>
                           <span className="text-emerald-400 flex items-center gap-1">
-                            <ShieldOff className="h-3 w-3" /> Alerts Suppressed
+                            <ShieldOff className="h-3 w-3" /> Alerts paused
                           </span>
                         </>
                       )}

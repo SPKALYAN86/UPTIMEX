@@ -25,14 +25,14 @@ export default async function NotificationsPage() {
     <div className="space-y-6 max-w-7xl mx-auto">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-bold tracking-tight text-zinc-100">Notification History</h2>
+          <h2 className="font-display text-3xl font-medium tracking-tight text-zinc-100">Notifications</h2>
           <p className="text-sm text-zinc-400 mt-1">
-            Audit log of all alerts dispatched via Telegram and other configured channels.
+            Every alert we&rsquo;ve tried to send, and whether it got through.
           </p>
         </div>
         <Link href="/dashboard/telegram">
           <Button variant="outline" size="sm" className="gap-1.5 text-xs">
-            Configure Telegram Bot
+            Telegram settings
             <ArrowUpRight className="h-3 w-3" />
           </Button>
         </Link>
@@ -43,9 +43,9 @@ export default async function NotificationsPage() {
           {logs.length === 0 ? (
             <div className="p-16 text-center">
               <Bell className="h-12 w-12 text-zinc-600 mx-auto mb-4" />
-              <h3 className="text-base font-semibold text-zinc-200">No notifications sent yet</h3>
+              <h3 className="text-base font-semibold text-zinc-200">Nothing sent yet</h3>
               <p className="text-sm text-zinc-400 mt-1 max-w-md mx-auto">
-                When websites trigger downtime alerts, recovery notices, or SSL reminders, delivery records appear here.
+                When a site goes down or recovers, or an SSL reminder is due, the message will show up here.
               </p>
             </div>
           ) : (
@@ -53,12 +53,12 @@ export default async function NotificationsPage() {
               <table className="w-full text-left text-sm">
                 <thead className="bg-zinc-950/40 text-[11px] font-semibold text-zinc-400 uppercase tracking-wider font-mono border-b border-zinc-800/80">
                   <tr>
-                    <th className="py-3.5 px-6">Timestamp</th>
-                    <th className="py-3.5 px-4">Event Type</th>
-                    <th className="py-3.5 px-4">Website</th>
+                    <th className="py-3.5 px-6">Sent</th>
+                    <th className="py-3.5 px-4">Event</th>
+                    <th className="py-3.5 px-4">Site</th>
                     <th className="py-3.5 px-4">Channel</th>
                     <th className="py-3.5 px-4">Status</th>
-                    <th className="py-3.5 px-6">Subject / Message</th>
+                    <th className="py-3.5 px-6">Message</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-zinc-800/60 font-mono text-xs">

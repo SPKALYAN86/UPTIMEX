@@ -10,7 +10,7 @@ export function MaintenanceDeleteButton({ windowId }: { windowId: string }) {
   const [loading, setLoading] = useState(false);
 
   const handleDelete = async () => {
-    if (!confirm("Are you sure you want to cancel this maintenance window?")) {
+    if (!confirm("Cancel this maintenance window?")) {
       return;
     }
     setLoading(true);

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Sparkles, AlertTriangle, CheckCircle2, ShieldCheck, Terminal, HelpCircle } from "lucide-react";
+import { FileText, AlertTriangle, CheckCircle2, ShieldCheck, Terminal } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -44,32 +44,33 @@ export function AIWorkbench() {
 
   return (
     <div className="space-y-8">
-      {/* Principle Callout */}
-      <div className="p-4 rounded-xl border border-emerald-500/30 bg-emerald-500/10 text-xs text-zinc-300 leading-relaxed flex items-start gap-3 backdrop-blur-md">
-        <ShieldCheck className="h-5 w-5 text-emerald-400 shrink-0 mt-0.5" />
+      {/* How this fits in */}
+      <div className="flex items-start gap-3 rounded-2xl border border-clay-500/25 bg-clay-500/[0.07] p-4 text-xs leading-relaxed text-zinc-300">
+        <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-clay-300" />
         <div>
-          <span className="font-semibold text-emerald-400 block mb-0.5">
-            Architecture Guarantee: Deterministic Monitoring Core
+          <span className="mb-0.5 block font-medium text-clay-200">
+            This is separate from your uptime checks
           </span>
-          UptimeX uses 100% deterministic software engineering to measure latency, calculate uptime, and detect downtime. AI is an optional intelligence layer strictly dedicated to translating cryptic errors into actionable human explanations without blocking health checks.
+          Checks, uptime percentages and status changes never touch AI. This page only turns a
+          raw error into a readable note. If the AI call fails, a built-in lookup answers instead.
         </div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         {/* Diagnostic Input Panel */}
-        <Card className="bg-zinc-900/60 border-zinc-800/80 lg:col-span-1">
+        <Card className="lg:col-span-1">
           <CardHeader>
-            <CardTitle className="text-base font-semibold flex items-center gap-2">
-              <Terminal className="h-4 w-4 text-emerald-400" />
-              Incident Simulator
+            <CardTitle className="flex items-center gap-2 font-display text-lg font-medium">
+              <Terminal className="h-4 w-4 text-clay-300" />
+              Try an error
             </CardTitle>
             <CardDescription className="text-xs">
-              Test how UptimeX Intelligence analyzes various server failures.
+              Pick a common failure or type in your own, then see how the note reads.
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="space-y-1.5">
-              <Label className="text-xs">Failure Presets</Label>
+              <Label className="text-xs">Common failures</Label>
               <div className="flex flex-wrap gap-1.5">
                 {presets.map((p) => (
                   <button
@@ -80,7 +81,7 @@ export function AIWorkbench() {
                       setErrorType(p.type);
                       setErrorMessage(p.msg);
                     }}
-                    className="px-2.5 py-1 rounded bg-zinc-950 border border-zinc-800 text-[11px] text-zinc-300 hover:border-emerald-500/50 transition-colors"
+                    className="px-2.5 py-1 rounded bg-zinc-950 border border-zinc-800 text-[11px] text-zinc-300 hover:border-clay-500/50 transition-colors"
                   >
                     {p.label}
                   </button>
@@ -89,7 +90,7 @@ export function AIWorkbench() {
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="sc" className="text-xs">HTTP Status Code</Label>
+              <Label htmlFor="sc" className="text-xs">Status code</Label>
               <Input
                 id="sc"
                 type="number"
@@ -100,7 +101,7 @@ export function AIWorkbench() {
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="et" className="text-xs">Error Type / Code</Label>
+              <Label htmlFor="et" className="text-xs">Error type</Label>
               <Input
                 id="et"
                 placeholder="HTTP_502, TIMEOUT, ECONNREFUSED"
@@ -110,7 +111,7 @@ export function AIWorkbench() {
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="em" className="text-xs">Raw Error Message</Label>
+              <Label htmlFor="em" className="text-xs">Error message</Label>
               <Input
                 id="em"
                 placeholder="Server returned HTTP 502 Bad Gateway"
@@ -122,10 +123,10 @@ export function AIWorkbench() {
             <Button
               onClick={handleRunDiagnostic}
               disabled={loading}
-              className="w-full bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-semibold text-xs gap-2"
+              className="w-full gap-2 text-xs"
             >
-              <Sparkles className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
-              {loading ? "Diagnosing..." : "Run AI Diagnostic"}
+              <FileText className="h-3.5 w-3.5" />
+              {loading ? "Writing a note..." : "Write an explanation"}
             </Button>
           </CardContent>
         </Card>
@@ -133,12 +134,13 @@ export function AIWorkbench() {
         {/* Diagnostic Results Panel */}
         <div className="lg:col-span-2">
           {!result ? (
-            <Card className="bg-zinc-900/60 border-zinc-800/80 h-full flex items-center justify-center">
+            <Card className="flex h-full items-center justify-center">
               <CardContent className="p-12 text-center">
-                <Sparkles className="h-10 w-10 text-zinc-600 mx-auto mb-3" />
-                <h4 className="text-sm font-semibold text-zinc-200">Awaiting Diagnostic Input</h4>
-                <p className="text-xs text-zinc-400 mt-1 max-w-sm mx-auto">
-                  Select a failure preset or input custom error codes to generate root-cause explanations and recovery suggestions.
+                <FileText className="mx-auto mb-3 h-10 w-10 text-zinc-600" />
+                <h4 className="text-sm font-medium text-zinc-200">Nothing to explain yet</h4>
+                <p className="mx-auto mt-1 max-w-sm text-xs leading-relaxed text-zinc-400">
+                  Choose a common failure on the left, or paste an error you&rsquo;ve seen in your
+                  logs. You&rsquo;ll get a short explanation and a few things to check.
                 </p>
               </CardContent>
             </Card>
@@ -146,22 +148,26 @@ export function AIWorkbench() {
             <div className="space-y-4">
               <div className="p-4 rounded-xl bg-zinc-900/80 border border-zinc-800 flex items-center justify-between">
                 <div>
-                  <span className="text-[11px] font-mono uppercase text-zinc-500 block">Technical Error</span>
+                  <span className="text-[11px] font-mono uppercase text-zinc-500 block">Error</span>
                   <span className="text-sm font-bold text-zinc-100">{result.technicalError}</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <Badge variant={result.severityAssessment === "CRITICAL" ? "destructive" : "warning"}>
-                    {result.severityAssessment} Severity
+                    {result.severityAssessment === "CRITICAL"
+                      ? "Needs attention now"
+                      : result.severityAssessment === "HIGH"
+                      ? "Worth checking"
+                      : "Minor"}
                   </Badge>
                   {result.isFallback && (
-                    <Badge variant="outline" className="text-[10px]">Deterministic Core</Badge>
+                    <Badge variant="outline" className="text-[10px]">Built-in guide</Badge>
                   )}
                 </div>
               </div>
 
-              <Card className="bg-zinc-900/60 border-zinc-800/80">
+              <Card>
                 <CardHeader className="pb-2">
-                  <CardTitle className="text-sm font-semibold text-zinc-200">Human Explanation</CardTitle>
+                  <CardTitle className="text-sm font-semibold text-zinc-200">In plain English</CardTitle>
                 </CardHeader>
                 <CardContent className="text-xs text-zinc-300 leading-relaxed">
                   {result.humanExplanation}
@@ -169,11 +175,11 @@ export function AIWorkbench() {
               </Card>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <Card className="bg-zinc-900/60 border-zinc-800/80">
+                <Card>
                   <CardHeader className="pb-2">
                     <CardTitle className="text-xs font-semibold text-amber-400 flex items-center gap-2">
                       <AlertTriangle className="h-3.5 w-3.5" />
-                      Possible Causes
+                      Likely causes
                     </CardTitle>
                   </CardHeader>
                   <CardContent className="text-xs text-zinc-300">
@@ -185,11 +191,11 @@ export function AIWorkbench() {
                   </CardContent>
                 </Card>
 
-                <Card className="bg-zinc-900/60 border-zinc-800/80">
+                <Card>
                   <CardHeader className="pb-2">
-                    <CardTitle className="text-xs font-semibold text-emerald-400 flex items-center gap-2">
+                    <CardTitle className="text-xs font-semibold text-emerald-300 flex items-center gap-2">
                       <CheckCircle2 className="h-3.5 w-3.5" />
-                      Troubleshooting Steps
+                      What to check next
                     </CardTitle>
                   </CardHeader>
                   <CardContent className="text-xs text-zinc-300">

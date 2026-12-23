@@ -51,7 +51,7 @@ export function TelegramManager({
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error);
-      setSuccess("Test alert delivered successfully to your Telegram chat!");
+      setSuccess("Test message sent. Check your Telegram chat.");
     } catch (err: any) {
       setError(err.message);
     } finally {
@@ -100,7 +100,7 @@ export function TelegramManager({
       const data = await res.json();
       if (!res.ok) throw new Error(data.error);
 
-      setSuccess("Telegram bot successfully verified and connected! Test message delivered.");
+      setSuccess("Bot connected and a test message went through.");
       setBotToken("");
       setChatId("");
       router.refresh();
@@ -124,7 +124,7 @@ export function TelegramManager({
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error);
-      setSuccess("Notification alert preferences updated successfully.");
+      setSuccess("Preferences saved.");
     } catch (err: any) {
       setError(err.message);
     } finally {
@@ -133,7 +133,7 @@ export function TelegramManager({
   };
 
   const handleDisconnect = async () => {
-    if (!confirm("Are you sure you want to disconnect Telegram notifications?")) {
+    if (!confirm("Disconnect Telegram? You won't get alerts until you connect again.")) {
       return;
     }
     setLoading(true);
@@ -163,7 +163,7 @@ export function TelegramManager({
       )}
 
       {/* Integration Status Banner */}
-      <div className="rounded-xl border border-zinc-800/80 bg-zinc-900/60 p-6 backdrop-blur-md flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="rounded-xl border border-zinc-800/80 bg-zinc-900/60 p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="flex items-center gap-4">
           <div
             className={`h-12 w-12 rounded-xl flex items-center justify-center ${
@@ -176,17 +176,17 @@ export function TelegramManager({
           </div>
           <div>
             <div className="flex items-center gap-3">
-              <h3 className="text-base font-bold text-zinc-100">Telegram Bot Integration</h3>
+              <h3 className="text-base font-bold text-zinc-100">Telegram bot</h3>
               {integration?.isConnected ? (
-                <Badge variant="success">Connected & Verified</Badge>
+                <Badge variant="success">Connected</Badge>
               ) : (
-                <Badge variant="outline">Not Connected</Badge>
+                <Badge variant="outline">Not connected</Badge>
               )}
             </div>
             <p className="text-xs text-zinc-400 mt-1">
               {integration?.isConnected
-                ? `Paired to Chat ID ${integration.chatId} via @${integration.botUsername || "Bot"}`
-                : "Connect your Telegram account to receive instant push alerts whenever downtime occurs."}
+                ? `Sending to chat ${integration.chatId} via @${integration.botUsername || "Bot"}`
+                : "Connect a bot and we'll message you when a site goes down or comes back."}
             </p>
           </div>
         </div>
@@ -197,10 +197,10 @@ export function TelegramManager({
               size="sm"
               onClick={handleSendTest}
               disabled={sendingTest}
-              className="text-xs bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-semibold gap-1.5 shadow-sm"
+              className="text-xs bg-clay-500 hover:bg-clay-400 text-zinc-950 font-semibold gap-1.5 shadow-sm"
             >
               <Send className={`h-3.5 w-3.5 ${sendingTest ? "animate-spin" : ""}`} />
-              {sendingTest ? "Sending Test..." : "Send Test Alert"}
+              {sendingTest ? "Sending..." : "Send test message"}
             </Button>
             <Button
               variant="outline"
@@ -222,22 +222,22 @@ export function TelegramManager({
           {/* Option A: Fast Pairing Code */}
           <Card className="bg-zinc-900/60 border-zinc-800/80">
             <CardHeader>
-              <CardTitle className="text-base font-semibold">Option A: Instant Pairing Code</CardTitle>
+              <CardTitle className="text-base font-semibold">Option A: Pairing code</CardTitle>
               <CardDescription className="text-xs">
-                Pair using our official Telegram bot webhook in one click.
+                Get a short code and send it to the bot. Quickest if you don't have a bot yet.
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4 text-xs">
               <ol className="list-decimal list-inside space-y-2 text-zinc-300">
-                <li>Generate your secure one-time pairing token.</li>
-                <li>Open the Telegram bot and send the code or click the link.</li>
-                <li>Your account will be instantly paired!</li>
+                <li>Generate a one-time code.</li>
+                <li>Send the code to the bot on Telegram.</li>
+                <li>That&rsquo;s it, your chat is linked.</li>
               </ol>
 
               {pairingCode ? (
                 <div className="p-4 rounded-xl bg-zinc-950/80 border border-zinc-800 text-center space-y-2">
                   <span className="text-[11px] font-mono uppercase text-zinc-500 block">
-                    Your One-Time Pairing Code
+                    Your one-time code
                   </span>
                   <div className="text-2xl font-bold font-mono tracking-widest text-emerald-400">
                     {pairingCode}
@@ -250,26 +250,26 @@ export function TelegramManager({
                 <Button
                   onClick={handleGeneratePairingCode}
                   disabled={loading}
-                  className="w-full bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-semibold text-xs"
+                  className="w-full bg-clay-500 hover:bg-clay-400 text-zinc-950 font-semibold text-xs"
                 >
-                  Generate Pairing Code
+                  Generate code
                 </Button>
               )}
             </CardContent>
           </Card>
 
-          {/* Option B: Custom BotFather Token */}
+          {/* Option B: Your own bot */}
           <Card className="bg-zinc-900/60 border-zinc-800/80">
             <form onSubmit={handleManualConnect}>
               <CardHeader>
-                <CardTitle className="text-base font-semibold">Option B: Custom BotFather Token</CardTitle>
+                <CardTitle className="text-base font-semibold">Option B: Your own bot</CardTitle>
                 <CardDescription className="text-xs">
-                  Connect your own dedicated branded Telegram bot.
+                  Use a bot you made with BotFather if you'd rather keep your own name and avatar.
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-3">
                 <div className="space-y-1">
-                  <Label htmlFor="botToken" className="text-xs">Telegram Bot Token</Label>
+                  <Label htmlFor="botToken" className="text-xs">Bot token</Label>
                   <Input
                     id="botToken"
                     type="password"
@@ -278,11 +278,11 @@ export function TelegramManager({
                     onChange={(e) => setBotToken(e.target.value)}
                     required
                   />
-                  <p className="text-[10px] text-zinc-500">Stored using AES-256-GCM encryption at rest.</p>
+                  <p className="text-[10px] text-zinc-500">Encrypted at rest with AES-256-GCM.</p>
                 </div>
 
                 <div className="space-y-1">
-                  <Label htmlFor="chatId" className="text-xs">Your Telegram Chat ID</Label>
+                  <Label htmlFor="chatId" className="text-xs">Chat ID</Label>
                   <Input
                     id="chatId"
                     placeholder="e.g. 987654321"
@@ -298,9 +298,9 @@ export function TelegramManager({
                 <Button
                   type="submit"
                   disabled={loading}
-                  className="w-full bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-semibold text-xs mt-2"
+                  className="w-full bg-clay-500 hover:bg-clay-400 text-zinc-950 font-semibold text-xs mt-2"
                 >
-                  {loading ? "Verifying..." : "Verify & Connect Bot"}
+                  {loading ? "Verifying..." : "Verify and connect"}
                 </Button>
               </CardContent>
             </form>
@@ -311,16 +311,16 @@ export function TelegramManager({
       {/* Notification Categories & Preferences */}
       <Card className="bg-zinc-900/60 border-zinc-800/80">
         <CardHeader>
-          <CardTitle className="text-base font-semibold">Alert Preferences & Cooldown</CardTitle>
+          <CardTitle className="text-base font-semibold">Alert preferences</CardTitle>
           <CardDescription className="text-xs text-zinc-400">
-            Select which events trigger Telegram messages and prevent alert flooding.
+            Pick what's worth a message. The cooldown stops repeat pings during a long outage.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="flex items-center justify-between py-2 border-b border-zinc-800/60">
             <div>
-              <span className="text-sm font-medium text-zinc-200">Website Downtime Alerts</span>
-              <p className="text-xs text-zinc-500">Send instant alert when consecutive health checks fail.</p>
+              <span className="text-sm font-medium text-zinc-200">Downtime alerts</span>
+              <p className="text-xs text-zinc-500">Message me when checks start failing.</p>
             </div>
             <Switch
               checked={preferences.notifyOnDowntime}
@@ -332,8 +332,8 @@ export function TelegramManager({
 
           <div className="flex items-center justify-between py-2 border-b border-zinc-800/60">
             <div>
-              <span className="text-sm font-medium text-zinc-200">Website Recovery Alerts</span>
-              <p className="text-xs text-zinc-500">Notify when an endpoint is back online and stable.</p>
+              <span className="text-sm font-medium text-zinc-200">Recovery alerts</span>
+              <p className="text-xs text-zinc-500">Message me when a site is back to normal.</p>
             </div>
             <Switch
               checked={preferences.notifyOnRecovery}
@@ -345,8 +345,8 @@ export function TelegramManager({
 
           <div className="flex items-center justify-between py-2 border-b border-zinc-800/60">
             <div>
-              <span className="text-sm font-medium text-zinc-200">SSL Certificate Expiration Alerts</span>
-              <p className="text-xs text-zinc-500">Notify at 30, 14, 7, and 3 days before certificate expiry.</p>
+              <span className="text-sm font-medium text-zinc-200">SSL reminders</span>
+              <p className="text-xs text-zinc-500">Warn me 30, 14, 7 and 3 days before expiry.</p>
             </div>
             <Switch
               checked={preferences.notifyOnSslExpiry}
@@ -358,8 +358,8 @@ export function TelegramManager({
 
           <div className="flex items-center justify-between py-2 border-b border-zinc-800/60">
             <div>
-              <span className="text-sm font-medium text-zinc-200">Weekly Performance Summary</span>
-              <p className="text-xs text-zinc-500">Receive weekly uptime percentage report.</p>
+              <span className="text-sm font-medium text-zinc-200">Weekly summary</span>
+              <p className="text-xs text-zinc-500">A short uptime recap every week.</p>
             </div>
             <Switch
               checked={preferences.weeklyReport}
@@ -371,18 +371,18 @@ export function TelegramManager({
 
           <div className="flex items-center justify-between py-2">
             <div>
-              <span className="text-sm font-medium text-zinc-200">Alert Cooldown Window</span>
-              <p className="text-xs text-zinc-500">Minimum delay before re-alerting for the same continuing outage.</p>
+              <span className="text-sm font-medium text-zinc-200">Cooldown</span>
+              <p className="text-xs text-zinc-500">Minimum gap between repeat alerts for the same outage.</p>
             </div>
             <select
               value={preferences.cooldownMinutes}
               onChange={(e) =>
                 setPreferences({ ...preferences, cooldownMinutes: Number(e.target.value) })
               }
-              className="h-9 rounded-lg border border-zinc-800 bg-zinc-950/70 px-3 py-1 text-xs text-zinc-200 focus:outline-none focus:ring-2 focus:ring-emerald-500/50"
+              className="h-9 rounded-lg border border-zinc-800 bg-zinc-950/70 px-3 py-1 text-xs text-zinc-200 focus:outline-none focus:ring-2 focus:ring-clay-500/40"
             >
               <option value={5}>5 minutes</option>
-              <option value={15}>15 minutes (Recommended)</option>
+              <option value={15}>15 minutes (default)</option>
               <option value={30}>30 minutes</option>
               <option value={60}>60 minutes</option>
             </select>
@@ -392,9 +392,9 @@ export function TelegramManager({
             <Button
               onClick={handleSavePreferences}
               disabled={savingPrefs}
-              className="bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-semibold text-xs"
+              className="bg-clay-500 hover:bg-clay-400 text-zinc-950 font-semibold text-xs"
             >
-              {savingPrefs ? "Saving..." : "Save Preferences"}
+              {savingPrefs ? "Saving..." : "Save changes"}
             </Button>
           </div>
         </CardContent>

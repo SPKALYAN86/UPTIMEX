@@ -1,137 +1,269 @@
 import Link from "next/link";
-import { Activity, BookOpen, Terminal, Code2, Server, Shield, Send } from "lucide-react";
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
+import { Send } from "lucide-react";
+import { SiteHeader } from "@/components/site-header";
+import { SiteFooter } from "@/components/site-footer";
+
+const toc = [
+  { id: "worker", label: "How checks run" },
+  { id: "ssrf", label: "Outbound request safety" },
+  { id: "telegram", label: "Telegram setup" },
+  { id: "api", label: "REST API" },
+];
+
+const endpoints = [
+  {
+    method: "GET",
+    path: "/api/websites",
+    desc: "List the signed-in user's sites with a summary of recent checks.",
+  },
+  {
+    method: "POST",
+    path: "/api/websites",
+    desc: "Add a site. Validates the URL, runs the SSRF check and saves the schedule.",
+  },
+  {
+    method: "POST",
+    path: "/api/websites/:id/check",
+    desc: "Run a health check right now instead of waiting for the next interval.",
+  },
+  {
+    method: "GET",
+    path: "/api/websites/:id/analytics",
+    desc: "P50/P95/P99 latency, uptime percentage and health score for a site.",
+  },
+  {
+    method: "GET",
+    path: "/api/status/:slug",
+    desc: "Public payload behind a status page.",
+  },
+  {
+    method: "POST",
+    path: "/api/ai/explain-error",
+    desc: "Returns a plain-English explanation and checklist for an error.",
+  },
+];
 
 export default function DocsPage() {
   return (
-    <div className="min-h-screen bg-zinc-950 text-zinc-100 flex flex-col">
-      <header className="h-16 border-b border-zinc-800/80 bg-zinc-950/70 backdrop-blur-md px-6 sm:px-12 flex items-center justify-between sticky top-0 z-50">
-        <Link href="/" className="flex items-center gap-3">
-          <div className="h-9 w-9 rounded-xl bg-gradient-to-tr from-emerald-500 to-teal-400 flex items-center justify-center">
-            <Activity className="h-5 w-5 text-zinc-950 stroke-[2.5]" />
+    <div className="grain flex min-h-screen flex-col bg-paper text-ink">
+      <SiteHeader />
+
+      <main className="mx-auto w-full max-w-6xl flex-1 px-5 py-14 sm:px-8 sm:py-20">
+        <div className="max-w-2xl">
+          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-clay-700">
+            Documentation
+          </p>
+          <h1 className="mt-3 font-display text-4xl font-medium leading-tight tracking-tight sm:text-5xl">
+            How UptimeX actually works.
+          </h1>
+          <p className="mt-4 text-base leading-relaxed text-ink-soft">
+            A short tour of the moving parts: the worker, the SSRF guard, the Telegram bot and
+            the API endpoints. If you only want to use the dashboard, you don&rsquo;t need any
+            of this.
+          </p>
+          <div className="mt-6 flex flex-wrap gap-3">
+            <Link
+              href="/dashboard"
+              className="rounded-lg bg-ink px-4 py-2 text-sm font-medium text-paper transition-colors hover:bg-clay-700"
+            >
+              Go to dashboard
+            </Link>
+            <Link
+              href="/dashboard/websites/new"
+              className="rounded-lg border border-ink/15 px-4 py-2 text-sm font-medium text-ink-soft transition-colors hover:border-ink/30 hover:text-ink"
+            >
+              Add your first site
+            </Link>
           </div>
-          <span className="font-bold text-lg text-zinc-100">
-            Uptime<span className="text-emerald-400">X</span> Docs
-          </span>
-        </Link>
-        <div className="flex items-center gap-4">
-          <Link href="/dashboard">
-            <Button size="sm" className="bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-semibold text-xs">
-              Go to Dashboard
-            </Button>
-          </Link>
         </div>
-      </header>
 
-      <div className="max-w-5xl mx-auto py-16 px-6 sm:px-12 space-y-12">
-        <div className="space-y-3">
-          <h1 className="text-3xl font-extrabold text-zinc-100">Platform Documentation & Architecture</h1>
-          <p className="text-sm text-zinc-400">
-            Learn how UptimeX executes health checks, processes background queues, guards against SSRF, and interfaces with Telegram.
-          </p>
+        <div className="mt-14 grid gap-12 lg:grid-cols-[200px_1fr]">
+          <aside className="hidden lg:block">
+            <div className="sticky top-24 space-y-1 border-l border-ink/15 pl-4">
+              <p className="pb-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-muted">
+                On this page
+              </p>
+              {toc.map((item) => (
+                <a
+                  key={item.id}
+                  href={`#${item.id}`}
+                  className="block py-1 text-sm text-ink-soft transition-colors hover:text-clay-700"
+                >
+                  {item.label}
+                </a>
+              ))}
+            </div>
+          </aside>
+
+          <div className="min-w-0 space-y-16">
+            <section id="worker" className="scroll-mt-24 space-y-4">
+              <div>
+                <span className="font-display text-2xl text-clay-600">01</span>
+                <h2 className="mt-1 font-display text-2xl font-medium">
+                  A separate worker runs the checks
+                </h2>
+              </div>
+              <p className="text-sm leading-relaxed text-ink-soft">
+                UptimeX is two processes. The Next.js app handles sign-in, the dashboard, API
+                routes and settings. A long-running Node process reads the schedule from Redis
+                through BullMQ, runs the checks, records latency, opens and closes incidents,
+                and dispatches Telegram messages.
+              </p>
+              <div className="overflow-hidden rounded-xl border border-ink/10 bg-ink p-5 font-mono text-xs leading-relaxed text-paper/85">
+                <p className="text-clay-300"># web tier — port 3000</p>
+                <p className="text-paper/65">
+                  Auth, dashboard, REST endpoints, configuration changes.
+                </p>
+                <p className="mt-4 text-clay-300"># worker process — worker/index.ts</p>
+                <p className="text-paper/65">
+                  Reads intervals, enqueues jobs, fetches URLs, stores results, sends alerts.
+                </p>
+              </div>
+              <p className="text-sm leading-relaxed text-ink-soft">
+                Keeping the loop out of a serverless function means checks don&rsquo;t get
+                killed halfway through a slow response.
+              </p>
+            </section>
+
+            <section id="ssrf" className="scroll-mt-24 space-y-4">
+              <div>
+                <span className="font-display text-2xl text-clay-600">02</span>
+                <h2 className="mt-1 font-display text-2xl font-medium">
+                  Outbound requests are checked before they leave
+                </h2>
+              </div>
+              <p className="text-sm leading-relaxed text-ink-soft">
+                Because users choose the URLs we fetch, the request path in{" "}
+                <code className="rounded bg-ink/5 px-1.5 py-0.5 font-mono text-[12px]">
+                  src/lib/security/ssrf.ts
+                </code>{" "}
+                validates every target first:
+              </p>
+              <ul className="space-y-2.5 text-sm leading-relaxed text-ink-soft">
+                <li className="flex gap-2.5">
+                  <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-clay-500" />
+                  <span>
+                    <strong className="font-medium text-ink">Loopback:</strong> rejects
+                    127.0.0.0/8 and localhost.
+                  </span>
+                </li>
+                <li className="flex gap-2.5">
+                  <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-clay-500" />
+                  <span>
+                    <strong className="font-medium text-ink">Private ranges:</strong> blocks
+                    10.0.0.0/8, 172.16.0.0/12 and 192.168.0.0/16.
+                  </span>
+                </li>
+                <li className="flex gap-2.5">
+                  <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-clay-500" />
+                  <span>
+                    <strong className="font-medium text-ink">Cloud metadata:</strong> blocks
+                    169.254.169.254 and friends used by AWS, GCP, Azure and DigitalOcean.
+                  </span>
+                </li>
+                <li className="flex gap-2.5">
+                  <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-clay-500" />
+                  <span>
+                    <strong className="font-medium text-ink">DNS rebinding:</strong> resolves
+                    IPv4 and IPv6 through system DNS and re-checks on every request.
+                  </span>
+                </li>
+              </ul>
+            </section>
+
+            <section id="telegram" className="scroll-mt-24 space-y-4">
+              <div>
+                <span className="font-display text-2xl text-clay-600">03</span>
+                <h2 className="mt-1 font-display text-2xl font-medium">Setting up Telegram</h2>
+              </div>
+              <ol className="space-y-3 rounded-xl border border-ink/10 bg-paper-light p-6 text-sm leading-relaxed text-ink-soft">
+                <li className="flex gap-3">
+                  <span className="font-mono text-xs text-clay-600">1.</span>
+                  <span>
+                    Open{" "}
+                    <a
+                      href="https://t.me/BotFather"
+                      target="_blank"
+                      className="font-medium text-clay-700 underline decoration-clay-300 underline-offset-2"
+                    >
+                      @BotFather
+                    </a>{" "}
+                    in Telegram.
+                  </span>
+                </li>
+                <li className="flex gap-3">
+                  <span className="font-mono text-xs text-clay-600">2.</span>
+                  <span>
+                    Send <code className="rounded bg-ink/5 px-1.5 py-0.5 font-mono text-[12px]">/newbot</code>{" "}
+                    and follow the prompts to pick a name and username.
+                  </span>
+                </li>
+                <li className="flex gap-3">
+                  <span className="font-mono text-xs text-clay-600">3.</span>
+                  <span>Copy the HTTP API token BotFather gives you.</span>
+                </li>
+                <li className="flex gap-3">
+                  <span className="font-mono text-xs text-clay-600">4.</span>
+                  <span>
+                    In UptimeX, open <strong className="font-medium text-ink">Telegram bot</strong>,
+                    paste the token and your chat ID, then hit{" "}
+                    <strong className="font-medium text-ink">Verify &amp; connect</strong>.
+                  </span>
+                </li>
+              </ol>
+              <p className="flex items-center gap-2 text-xs text-ink-muted">
+                <Send className="h-3.5 w-3.5 text-clay-600" />
+                Bot tokens are encrypted at rest with AES-256-GCM.
+              </p>
+            </section>
+
+            <section id="api" className="scroll-mt-24 space-y-4">
+              <div>
+                <span className="font-display text-2xl text-clay-600">04</span>
+                <h2 className="mt-1 font-display text-2xl font-medium">REST API</h2>
+              </div>
+              <p className="text-sm leading-relaxed text-ink-soft">
+                The dashboard uses these endpoints. They are session-cookie authenticated, so
+                call them from the signed-in app or an authenticated client.
+              </p>
+              <div className="overflow-x-auto rounded-xl border border-ink/10 bg-paper-light">
+                <table className="w-full min-w-[560px] text-left text-sm">
+                  <thead className="border-b border-ink/10 text-[11px] uppercase tracking-wider text-ink-muted">
+                    <tr>
+                      <th className="px-4 py-3 font-semibold">Method</th>
+                      <th className="px-4 py-3 font-semibold">Endpoint</th>
+                      <th className="px-4 py-3 font-semibold">What it does</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-ink/10">
+                    {endpoints.map((ep) => (
+                      <tr key={`${ep.method}-${ep.path}`}>
+                        <td className="px-4 py-3">
+                          <span
+                            className={`rounded px-1.5 py-0.5 font-mono text-[11px] font-medium ${
+                              ep.method === "GET"
+                                ? "bg-emerald-500/15 text-emerald-800"
+                                : "bg-clay-500/15 text-clay-800"
+                            }`}
+                          >
+                            {ep.method}
+                          </span>
+                        </td>
+                        <td className="px-4 py-3 font-mono text-xs text-ink">{ep.path}</td>
+                        <td className="px-4 py-3 text-xs leading-relaxed text-ink-soft">
+                          {ep.desc}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          </div>
         </div>
+      </main>
 
-        {/* 1. Worker Architecture */}
-        <section className="space-y-4">
-          <h2 className="text-xl font-bold text-zinc-200 flex items-center gap-2">
-            <Server className="h-5 w-5 text-emerald-400" />
-            1. Dedicated Background Monitoring Worker
-          </h2>
-          <p className="text-xs text-zinc-400 leading-relaxed">
-            Unlike simple demo projects that try to run infinite loops inside serverless Next.js route handlers, UptimeX splits the workload into two distinct decoupled tiers:
-          </p>
-          <div className="p-4 rounded-xl bg-zinc-900 border border-zinc-800 font-mono text-xs text-zinc-300 space-y-2">
-            <p className="text-emerald-400">// Next.js Web Tier (Port 3000)</p>
-            <p>Handles user authentication, dashboard UI, REST API endpoints, and configuration updates.</p>
-            <p className="text-emerald-400 mt-2">// Background Worker Service (worker/index.ts)</p>
-            <p>Runs continuously on Node.js using BullMQ + Redis. Evaluates intervals, enqueues jobs, measures latency, detects outages, and dispatches Telegram notifications.</p>
-          </div>
-        </section>
-
-        {/* 2. SSRF Protection */}
-        <section className="space-y-4">
-          <h2 className="text-xl font-bold text-zinc-200 flex items-center gap-2">
-            <Shield className="h-5 w-5 text-emerald-400" />
-            2. Anti-SSRF & DNS Rebinding Security Policy
-          </h2>
-          <p className="text-xs text-zinc-400 leading-relaxed">
-            Outbound requests are strictly guarded in <code className="text-emerald-400">src/lib/security/ssrf.ts</code>:
-          </p>
-          <ul className="list-disc list-inside text-xs text-zinc-400 space-y-1.5">
-            <li><b>Loopback Filter:</b> Rejects 127.0.0.0/8 and localhost.</li>
-            <li><b>Private RFC-1918 Subnets:</b> Blocks 10.0.0.0/8, 172.16.0.0/12, and 192.168.0.0/16.</li>
-            <li><b>Cloud Metadata Endpoints:</b> Blocks 169.254.169.254 (AWS, GCP, Azure, DigitalOcean instance metadata).</li>
-            <li><b>DNS Rebinding Protection:</b> Resolves all IPv4 and IPv6 addresses via system DNS before initiating fetch.</li>
-          </ul>
-        </section>
-
-        {/* 3. Telegram Bot Setup Guide */}
-        <section className="space-y-4">
-          <h2 className="text-xl font-bold text-zinc-200 flex items-center gap-2">
-            <Send className="h-5 w-5 text-emerald-400" />
-            3. Telegram Bot Integration Setup
-          </h2>
-          <div className="p-4 rounded-xl bg-zinc-900 border border-zinc-800 space-y-3 text-xs text-zinc-300">
-            <p><b>Step 1:</b> Message <a href="https://t.me/BotFather" target="_blank" className="text-emerald-400 underline">@BotFather</a> on Telegram.</p>
-            <p><b>Step 2:</b> Type <code>/newbot</code> and follow the prompts to choose a bot name and username (e.g. <code>MyUptimeBot</code>).</p>
-            <p><b>Step 3:</b> Copy the generated HTTP API Token provided by BotFather.</p>
-            <p><b>Step 4:</b> In UptimeX, navigate to <b>Telegram Bot</b>, paste the token and your Chat ID, and click <b>Verify & Connect</b>.</p>
-            <p className="text-zinc-500 italic text-[11px]">Note: All bot tokens are encrypted at rest using AES-256-GCM.</p>
-          </div>
-        </section>
-
-        {/* 4. REST API Reference */}
-        <section className="space-y-4">
-          <h2 className="text-xl font-bold text-zinc-200 flex items-center gap-2">
-            <Code2 className="h-5 w-5 text-emerald-400" />
-            4. REST API Reference
-          </h2>
-          <div className="overflow-x-auto rounded-xl border border-zinc-800">
-            <table className="w-full text-left text-xs">
-              <thead className="bg-zinc-900 font-mono text-zinc-400 border-b border-zinc-800">
-                <tr>
-                  <th className="py-3 px-4">Method</th>
-                  <th className="py-3 px-4">Endpoint</th>
-                  <th className="py-3 px-4">Description</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-zinc-800 font-mono text-[11px] text-zinc-300">
-                <tr>
-                  <td className="py-2.5 px-4 text-emerald-400">GET</td>
-                  <td className="py-2.5 px-4">/api/websites</td>
-                  <td className="py-2.5 px-4 font-sans">List user's monitored websites with summary telemetry.</td>
-                </tr>
-                <tr>
-                  <td className="py-2.5 px-4 text-blue-400">POST</td>
-                  <td className="py-2.5 px-4">/api/websites</td>
-                  <td className="py-2.5 px-4 font-sans">Create a website with interval, timeout, and SSRF check.</td>
-                </tr>
-                <tr>
-                  <td className="py-2.5 px-4 text-blue-400">POST</td>
-                  <td className="py-2.5 px-4">/api/websites/:id/check</td>
-                  <td className="py-2.5 px-4 font-sans">Trigger an on-demand manual health check.</td>
-                </tr>
-                <tr>
-                  <td className="py-2.5 px-4 text-emerald-400">GET</td>
-                  <td className="py-2.5 px-4">/api/websites/:id/analytics</td>
-                  <td className="py-2.5 px-4 font-sans">Returns P50/P95/P99 latency, uptime %, and health score.</td>
-                </tr>
-                <tr>
-                  <td className="py-2.5 px-4 text-emerald-400">GET</td>
-                  <td className="py-2.5 px-4">/api/status/:slug</td>
-                  <td className="py-2.5 px-4 font-sans">Public status page telemetry payload.</td>
-                </tr>
-                <tr>
-                  <td className="py-2.5 px-4 text-blue-400">POST</td>
-                  <td className="py-2.5 px-4">/api/ai/explain-error</td>
-                  <td className="py-2.5 px-4 font-sans">AI-powered root cause and troubleshooting analysis.</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </section>
-      </div>
+      <SiteFooter />
     </div>
   );
 }

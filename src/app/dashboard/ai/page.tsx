@@ -10,9 +10,9 @@ export default async function AIDashboardPage() {
   return (
     <div className="space-y-6 max-w-7xl mx-auto">
       <div>
-        <h2 className="text-2xl font-bold tracking-tight text-zinc-100">UptimeX Intelligence</h2>
+        <h2 className="font-display text-3xl font-medium tracking-tight text-zinc-100">Error notes</h2>
         <p className="text-sm text-zinc-400 mt-1">
-          Root-cause explanation engine translating technical errors into clear diagnostic guidance.
+          Paste an error and get a short, readable explanation. This is separate from monitoring — checks and uptime stats never depend on it.
         </p>
       </div>
 

@@ -30,9 +30,9 @@ export default async function SettingsPage() {
   return (
     <div className="space-y-8 max-w-4xl mx-auto">
       <div>
-        <h2 className="text-2xl font-bold tracking-tight text-zinc-100">Account Settings</h2>
+        <h2 className="font-display text-3xl font-medium tracking-tight text-zinc-100">Settings</h2>
         <p className="text-sm text-zinc-400 mt-1">
-          Manage your personal profile, credentials, and subscription allowances.
+          Your details, current plan and how secrets are stored.
         </p>
       </div>
 
@@ -41,28 +41,28 @@ export default async function SettingsPage() {
         <Card className="bg-zinc-900/60 border-zinc-800/80">
           <CardHeader>
             <CardTitle className="text-base font-semibold flex items-center gap-2">
-              <User className="h-4 w-4 text-emerald-400" />
-              User Profile
+              <User className="h-4 w-4 text-clay-300" />
+              Profile
             </CardTitle>
             <CardDescription className="text-xs">
-              Basic identification and authentication details.
+              Basic details tied to your account.
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4 text-xs">
             <div className="flex justify-between py-2 border-b border-zinc-800/60">
-              <span className="text-zinc-400">Full Name</span>
+              <span className="text-zinc-400">Name</span>
               <span className="font-semibold text-zinc-200">{user.name || "Developer"}</span>
             </div>
             <div className="flex justify-between py-2 border-b border-zinc-800/60">
-              <span className="text-zinc-400">Email Address</span>
+              <span className="text-zinc-400">Email</span>
               <span className="font-mono text-zinc-200">{user.email}</span>
             </div>
             <div className="flex justify-between py-2 border-b border-zinc-800/60">
-              <span className="text-zinc-400">System Role</span>
+              <span className="text-zinc-400">Role</span>
               <Badge variant="outline">{user.role}</Badge>
             </div>
             <div className="flex justify-between py-2">
-              <span className="text-zinc-400">Member Since</span>
+              <span className="text-zinc-400">Joined</span>
               <span className="font-mono text-zinc-400">{new Date(user.createdAt).toLocaleDateString()}</span>
             </div>
           </CardContent>
@@ -72,34 +72,34 @@ export default async function SettingsPage() {
         <Card className="bg-zinc-900/60 border-zinc-800/80">
           <CardHeader>
             <CardTitle className="text-base font-semibold flex items-center gap-2">
-              <CreditCard className="h-4 w-4 text-emerald-400" />
-              Monitoring Subscription Plan
+              <CreditCard className="h-4 w-4 text-clay-300" />
+              Plan
             </CardTitle>
             <CardDescription className="text-xs">
-              Current quotas, intervals, and website limits.
+              What your current plan allows.
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4 text-xs">
             <div className="flex justify-between items-center py-2 border-b border-zinc-800/60">
-              <span className="text-zinc-400">Current Plan</span>
+              <span className="text-zinc-400">Plan</span>
               <Badge variant="success" className="text-xs font-bold">
-                {subscription.plan} TIER
+                {subscription.plan}
               </Badge>
             </div>
             <div className="flex justify-between py-2 border-b border-zinc-800/60">
-              <span className="text-zinc-400">Monitored Websites Allocation</span>
+              <span className="text-zinc-400">Sites in use</span>
               <span className="font-mono text-zinc-200">
                 {user._count.websites} of {subscription.maxWebsites} sites used
               </span>
             </div>
             <div className="flex justify-between py-2 border-b border-zinc-800/60">
-              <span className="text-zinc-400">Minimum Monitoring Interval</span>
+              <span className="text-zinc-400">Fastest check interval</span>
               <span className="font-mono text-zinc-200">
                 Every {subscription.minIntervalMinutes} minutes
               </span>
             </div>
             <div className="flex justify-between py-2">
-              <span className="text-zinc-400">Plan Status</span>
+              <span className="text-zinc-400">Status</span>
               <span className="text-emerald-400 font-semibold">{subscription.status}</span>
             </div>
           </CardContent>
@@ -109,22 +109,22 @@ export default async function SettingsPage() {
         <Card className="bg-zinc-900/60 border-zinc-800/80">
           <CardHeader>
             <CardTitle className="text-base font-semibold flex items-center gap-2">
-              <Shield className="h-4 w-4 text-emerald-400" />
-              Security Architecture
+              <Shield className="h-4 w-4 text-clay-300" />
+              How we store things
             </CardTitle>
             <CardDescription className="text-xs">
-              Encrypted secrets and credentials protection.
+              The boring security details, briefly.
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-2 text-xs text-zinc-400 leading-relaxed">
             <p>
-              &bull; <b>Bot Tokens at Rest:</b> Encrypted with authenticated AES-256-GCM cipher before writing to the database.
+              &bull; <b>Bot tokens:</b> Encrypted with AES-256-GCM before they&rsquo;re written to the database.
             </p>
             <p>
-              &bull; <b>SSRF & DNS Guard:</b> All health check targets pass through strict IP validation blocking loopback (127.0.0.1), private ranges (10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16), and cloud metadata endpoints (169.254.169.254).
+              &bull; <b>Outbound requests:</b> Every target is checked, blocking loopback, private network ranges and cloud metadata endpoints.
             </p>
             <p>
-              &bull; <b>Session Management:</b> Secure HTTP-only cookies with cryptographic signing.
+              &bull; <b>Sessions:</b> Signed, HTTP-only cookies.
             </p>
           </CardContent>
         </Card>

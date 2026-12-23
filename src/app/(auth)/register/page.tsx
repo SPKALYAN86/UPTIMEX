@@ -3,11 +3,8 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Activity, Lock, Mail, User, AlertCircle, ArrowRight } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "@/components/ui/card";
+import { Lock, Mail, User, AlertCircle } from "lucide-react";
+import { Logo } from "@/components/logo";
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -42,41 +39,45 @@ export default function RegisterPage() {
     }
   };
 
-  return (
-    <div className="min-h-screen bg-zinc-950 flex flex-col items-center justify-center p-4 selection:bg-emerald-500 selection:text-zinc-950">
-      <Link href="/" className="flex items-center gap-2.5 mb-8">
-        <div className="h-9 w-9 rounded-xl bg-gradient-to-tr from-emerald-500 to-teal-400 flex items-center justify-center shadow-lg shadow-emerald-500/20">
-          <Activity className="h-5 w-5 text-zinc-950 stroke-[2.5]" />
-        </div>
-        <span className="font-bold text-xl text-zinc-100 tracking-tight">
-          Uptime<span className="text-emerald-400">X</span>
-        </span>
-      </Link>
+  const inputClass =
+    "h-10 w-full rounded-lg border border-ink/15 bg-white/70 pl-9 pr-3 text-sm text-ink placeholder:text-ink-muted/60 transition-colors focus:border-clay-500/60 focus:outline-none focus:ring-2 focus:ring-clay-500/20";
 
-      <Card className="w-full max-w-md bg-zinc-900/60 border-zinc-800/80 backdrop-blur-xl">
-        <form onSubmit={handleSubmit}>
-          <CardHeader className="space-y-1">
-            <CardTitle className="text-xl font-bold text-center">Create Free Account</CardTitle>
-            <CardDescription className="text-xs text-center text-zinc-400">
-              Start monitoring up to 5 endpoints with Telegram alerts.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
+  return (
+    <div className="grain relative flex min-h-screen flex-col items-center justify-center bg-paper p-4 text-ink">
+      <div className="pointer-events-none absolute inset-0 paper-lines opacity-60" />
+      <div className="relative z-10 w-full max-w-md">
+        <div className="mb-8 flex justify-center">
+          <Logo />
+        </div>
+
+        <div className="rounded-2xl border border-ink/10 bg-paper-light p-7 shadow-[0_24px_60px_-36px_rgba(28,25,23,0.4)] sm:p-8">
+          <div className="mb-6">
+            <h1 className="font-display text-3xl font-medium tracking-tight">
+              Let&rsquo;s keep an eye on things.
+            </h1>
+            <p className="mt-1.5 text-sm text-ink-soft">
+              Free for up to 5 sites, with Telegram alerts included.
+            </p>
+          </div>
+
+          <form onSubmit={handleSubmit} className="space-y-4">
             {error && (
-              <div className="p-3 rounded-lg bg-red-500/10 border border-red-500/20 text-red-400 text-xs flex items-center gap-2">
+              <div className="flex items-center gap-2 rounded-lg border border-red-900/20 bg-red-500/10 p-3 text-xs text-red-800">
                 <AlertCircle className="h-4 w-4 shrink-0" />
                 <span>{error}</span>
               </div>
             )}
 
             <div className="space-y-1.5">
-              <Label htmlFor="name" className="text-xs">Your Name</Label>
+              <label htmlFor="name" className="text-xs font-medium text-ink-soft">
+                Your name
+              </label>
               <div className="relative">
-                <User className="h-4 w-4 absolute left-3 top-3 text-zinc-500" />
-                <Input
+                <User className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-ink-muted" />
+                <input
                   id="name"
                   placeholder="Alex Rivera"
-                  className="pl-9"
+                  className={inputClass}
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   required
@@ -85,14 +86,16 @@ export default function RegisterPage() {
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="email" className="text-xs">Email Address</Label>
+              <label htmlFor="email" className="text-xs font-medium text-ink-soft">
+                Email
+              </label>
               <div className="relative">
-                <Mail className="h-4 w-4 absolute left-3 top-3 text-zinc-500" />
-                <Input
+                <Mail className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-ink-muted" />
+                <input
                   id="email"
                   type="email"
-                  placeholder="name@company.com"
-                  className="pl-9"
+                  placeholder="you@example.com"
+                  className={inputClass}
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   required
@@ -101,14 +104,16 @@ export default function RegisterPage() {
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="password" className="text-xs">Password (min 8 characters)</Label>
+              <label htmlFor="password" className="text-xs font-medium text-ink-soft">
+                Password <span className="font-normal text-ink-muted">(at least 8 characters)</span>
+              </label>
               <div className="relative">
-                <Lock className="h-4 w-4 absolute left-3 top-3 text-zinc-500" />
-                <Input
+                <Lock className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-ink-muted" />
+                <input
                   id="password"
                   type="password"
                   placeholder="••••••••"
-                  className="pl-9"
+                  className={inputClass}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   minLength={8}
@@ -117,24 +122,32 @@ export default function RegisterPage() {
               </div>
             </div>
 
-            <Button
+            <button
               type="submit"
               disabled={loading}
-              className="w-full bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-bold text-xs h-10"
+              className="h-10 w-full rounded-lg bg-clay-600 text-sm font-semibold text-paper-light transition-colors hover:bg-clay-700 disabled:opacity-60"
             >
-              {loading ? "Creating Account..." : "Create Account &rarr;"}
-            </Button>
-          </CardContent>
-          <CardFooter className="flex flex-col space-y-2 border-t border-zinc-800/60 p-4 text-center">
-            <p className="text-xs text-zinc-400">
-              Already have an account?{" "}
-              <Link href="/login" className="text-emerald-400 hover:underline font-semibold">
-                Sign In
-              </Link>
-            </p>
-          </CardFooter>
-        </form>
-      </Card>
+              {loading ? "Creating your account..." : "Create account"}
+            </button>
+          </form>
+
+          <div className="mt-6 border-t border-ink/10 pt-5 text-center text-sm text-ink-soft">
+            Already have an account?{" "}
+            <Link
+              href="/login"
+              className="font-medium text-clay-700 underline decoration-clay-300 underline-offset-4 hover:text-clay-800"
+            >
+              Sign in
+            </Link>
+          </div>
+        </div>
+
+        <p className="mt-5 text-center text-xs text-ink-muted">
+          <Link href="/" className="hover:text-ink">
+            &larr; Back to home
+          </Link>
+        </p>
+      </div>
     </div>
   );
 }

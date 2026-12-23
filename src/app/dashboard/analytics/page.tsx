@@ -73,9 +73,9 @@ export default async function AnalyticsPage() {
   return (
     <div className="space-y-8 max-w-7xl mx-auto">
       <div>
-        <h2 className="text-2xl font-bold tracking-tight text-zinc-100">Performance Analytics</h2>
+        <h2 className="font-display text-3xl font-medium tracking-tight text-zinc-100">Analytics</h2>
         <p className="text-sm text-zinc-400 mt-1">
-          P50, P95, and P99 latency percentiles, uptime distribution, and reliability telemetry.
+          Response times, uptime and P50/P95/P99 numbers for the last 24 hours.
         </p>
       </div>
 
@@ -115,7 +115,7 @@ export default async function AnalyticsPage() {
         </Card>
         <Card className="bg-zinc-900/60 border-zinc-800/80">
           <CardContent className="p-4 text-center">
-            <span className="text-[11px] font-mono uppercase text-zinc-500">Fleet Uptime</span>
+            <span className="text-[11px] font-mono uppercase text-zinc-500">Overall uptime</span>
             <p className="text-xl font-bold font-mono text-emerald-400 mt-1">
               {formatUptime(aggregateUptime)}
             </p>
@@ -123,7 +123,7 @@ export default async function AnalyticsPage() {
         </Card>
         <Card className="bg-zinc-900/60 border-zinc-800/80">
           <CardContent className="p-4 text-center">
-            <span className="text-[11px] font-mono uppercase text-zinc-500">Total Probes</span>
+            <span className="text-[11px] font-mono uppercase text-zinc-500">Checks run</span>
             <p className="text-xl font-bold font-mono text-zinc-300 mt-1">
               {totalChecks}
             </p>
@@ -131,12 +131,12 @@ export default async function AnalyticsPage() {
         </Card>
       </div>
 
-      {/* Aggregate Telemetry Chart */}
+      {/* Aggregate response time chart */}
       <Card className="bg-zinc-900/60 border-zinc-800/80">
         <CardHeader>
-          <CardTitle className="text-base font-semibold">Comparative Response Time (24h)</CardTitle>
+          <CardTitle className="text-base font-semibold">Response times across sites (24h)</CardTitle>
           <CardDescription className="text-xs text-zinc-400">
-            Real-time latency trends across your primary endpoints
+            How long your sites took to answer, side by side.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -147,9 +147,9 @@ export default async function AnalyticsPage() {
       {/* Per-Website Breakdown Table */}
       <Card className="bg-zinc-900/60 border-zinc-800/80">
         <CardHeader>
-          <CardTitle className="text-base font-semibold">Endpoint Latency Matrix</CardTitle>
+          <CardTitle className="text-base font-semibold">Per-site numbers</CardTitle>
           <CardDescription className="text-xs text-zinc-400">
-            Granular percentiles distribution per monitored endpoint
+            Same stats, broken down by site.
           </CardDescription>
         </CardHeader>
         <CardContent className="p-0">
@@ -157,14 +157,14 @@ export default async function AnalyticsPage() {
             <table className="w-full text-left text-xs">
               <thead className="bg-zinc-950/40 text-[11px] font-semibold text-zinc-400 uppercase tracking-wider font-mono border-b border-zinc-800/80">
                 <tr>
-                  <th className="py-3 px-6">Website</th>
+                  <th className="py-3 px-6">Site</th>
                   <th className="py-3 px-4">24h Uptime</th>
                   <th className="py-3 px-4">P50 (Median)</th>
                   <th className="py-3 px-4">P95</th>
                   <th className="py-3 px-4">P99</th>
                   <th className="py-3 px-4">Avg</th>
                   <th className="py-3 px-4">Min / Max</th>
-                  <th className="py-3 px-6 text-right">Details</th>
+                  <th className="py-3 px-6 text-right"></th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-zinc-800/60 font-mono">
@@ -193,8 +193,8 @@ export default async function AnalyticsPage() {
                     </td>
                     <td className="py-3.5 px-6 text-right font-sans">
                       <Link href={`/dashboard/websites/${site.id}`}>
-                        <span className="text-xs text-emerald-400 hover:underline">
-                          View Site &rarr;
+                        <span className="text-xs text-clay-300 hover:underline">
+                          Open &rarr;
                         </span>
                       </Link>
                     </td>
